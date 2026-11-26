@@ -109,11 +109,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./shared/presentation/views/bodeguero-dashboard/bodeguero-dashboard').then(m => m.BodegueroDashboardComponent),
       },
+      /*
       {
         path: 'bodeguero-suppliers',
         loadComponent: () =>
           import('./shared/presentation/views/bodeguero-suppliers/bodeguero-suppliers').then(m => m.BodegueroSuppliersComponent),
-      },
+      },*/
     ],
   },
 

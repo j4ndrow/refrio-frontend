@@ -78,7 +78,7 @@ export class LayoutComponent {
         { label: 'Inventory', icon: 'inventory_2', route: '/inventory' },
         { label: 'Order History', icon: 'local_shipping', route: '/order-history' },
         { label: 'Alerts', icon: 'warning', route: '/alerts' },
-        { label: 'Suppliers', icon: 'people', route: '/bodeguero-suppliers' },
+        //{ label: 'Suppliers', icon: 'people', route: '/bodeguero-suppliers' },
       ];
     }
 
