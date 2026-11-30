@@ -27,8 +27,8 @@ export class IamService {
       firstName: request.firstName,
       lastName: request.lastName,
       role: request.role,
-      subscriptionPlan: request.subscriptionPlan,
-      sede: request.sede
+      sede: request.sede,
+      invitationCode: request.invitationCode || undefined
     };
     
     return this.http.post<any>(`${this.basePath}/users`, newUser).pipe(

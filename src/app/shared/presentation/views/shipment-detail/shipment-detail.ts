@@ -1,8 +1,12 @@
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { IamStore } from '../../../../iam/application/iam.store';
+import { finalize } from 'rxjs';
+import { environment } from '../../../../../environments/environment';
 import { OperationsStore } from '../../../../operations/application/operations.store';
 import { OperationalMonitoringService } from '../../../../events/application/operational-monitoring.service';
 import {
@@ -11,18 +15,119 @@ import {
   nextStatus,
 } from '../../../../operations/domain/operations.rules';
 
+interface LocationCandidate {
+  latitude: number;
+  longitude: number;
+  label: string;
+}
+interface SavedLocation extends LocationCandidate {
+  source: 'MANUAL';
+  updatedAt: string;
+}
+interface LeafletMarker {
+  addTo(map: LeafletMap): LeafletMarker;
+}
+interface LeafletMap {
+  setView(point: [number, number], zoom: number): LeafletMap;
+  on(event: 'click', handler: (event: { latlng: { lat: number; lng: number } }) => void): LeafletMap;
+  removeLayer(marker: LeafletMarker): void;
+  remove(): void;
+}
+interface LeafletApi {
+  map(element: HTMLElement): LeafletMap;
+  tileLayer(url: string, options: { maxZoom: number; attribution: string }): { addTo(map: LeafletMap): unknown };
+  circleMarker(point: [number, number], options: Record<string, unknown>): LeafletMarker;
+}
+declare const L: LeafletApi | undefined;
+
 @Component({
   selector: 'app-shipment-detail',
   standalone: true,
   imports: [TranslatePipe, RouterLink, FormsModule, DatePipe],
   templateUrl: './shipment-detail.html',
+  styleUrl: './shipment-detail.css',
 })
 export class ShipmentDetailComponent {
   ops = inject(OperationsStore);
   private monitoring = inject(OperationalMonitoringService);
   private route = inject(ActivatedRoute);
+  private readonly http = inject(HttpClient);
+  private readonly iam = inject(IamStore);
   id = this.route.snapshot.paramMap.get('id') || '';
   shipment = computed(() => this.ops.shipments().find((s) => s.id === this.id));
+  readonly trackingError = signal('');
+  readonly selectedLocation = signal<LocationCandidate | null>(null);
+  readonly savingLocation = signal(false);
+  readonly mapUnavailable = signal(false);
+  readonly locationLabel = signal('');
+  private readonly lastSavedLocation = signal<SavedLocation | null>(null);
+  private map: LeafletMap | null = null;
+  private leaflet: LeafletApi | null = null;
+  private marker: LeafletMarker | null = null;
+  private drawnPoint: string | null = null;
+  latitudeInput = '';
+  longitudeInput = '';
+  readonly position = computed(() => {
+    const remote = this.shipment()?.location;
+    const recent = this.lastSavedLocation();
+    const location = recent && (!remote || recent.updatedAt > remote.updatedAt) ? recent : remote;
+    if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)
+        || Math.abs(location.latitude) > 90 || Math.abs(location.longitude) > 180) return null;
+    return location;
+  });
+  readonly canEditLocation = computed(() => {
+    const user = this.iam.currentUser();
+    const responsible = this.shipment()?.trackingOperatorId;
+    return user?.role === 'Supervisor' ||
+      (user?.role === 'Operario' && (!responsible || responsible === String(user.id)));
+  });
+  private readonly mapPosition = computed(() => {
+    const location = this.selectedLocation() || this.position();
+    return location ? `${location.latitude},${location.longitude}` : '';
+  });
+  readonly googlePositionUrl = computed(() => {
+    const point = this.mapPosition();
+    return point ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: point })}` : '';
+  });
+  readonly googleSearchUrl = computed(() => {
+    const query = this.locationLabel().trim();
+    return query ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query })}` : '';
+  });
+  readonly googleMapsUrl = computed(() => {
+    const parts = (this.shipment()?.route || '').split('→').map(value => value.trim());
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
+    return `https://www.google.com/maps/dir/?${new URLSearchParams({
+      api: '1', origin: parts[0], destination: parts[1], travelmode: 'driving',
+    })}`;
+  });
+  @ViewChild('shipmentMap')
+  set mapElement(reference: ElementRef<HTMLElement> | undefined) {
+    if (!reference) {
+      this.map?.remove();
+      this.map = null;
+      this.marker = null;
+      this.drawnPoint = null;
+      return;
+    }
+    if (this.map) return;
+    if (typeof L === 'undefined' || !L) {
+      this.mapUnavailable.set(true);
+      return;
+    }
+    this.leaflet = L;
+    this.map = L.map(reference.nativeElement).setView([-12.0464, -77.0428], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(this.map);
+    this.map.on('click', event => {
+      if (!this.canEditLocation()) return;
+      this.latitudeInput = event.latlng.lat.toFixed(6);
+      this.longitudeInput = event.latlng.lng.toFixed(6);
+      this.previewCoordinates();
+    });
+    this.drawMarker(this.mapPosition());
+  }
   labels: Record<string, string> = statusLabels;
   nextStatus = nextStatus;
   steps = computed(() => {
@@ -49,6 +154,58 @@ export class ShipmentDetailComponent {
   decision = 'accepted';
   notes = '';
   quantities: Allocation[] = [];
+  constructor() {
+    effect(() => this.drawMarker(this.mapPosition()));
+    inject(DestroyRef).onDestroy(() => this.map?.remove());
+  }
+  private drawMarker(point: string): void {
+    if (!this.map || !this.leaflet || point === this.drawnPoint) return;
+    if (this.marker) this.map.removeLayer(this.marker);
+    this.marker = null;
+    this.drawnPoint = point;
+    if (!point) return;
+    const [latitude, longitude] = point.split(',').map(Number);
+    this.marker = this.leaflet.circleMarker([latitude, longitude], {
+      radius: 10, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1,
+    }).addTo(this.map);
+    this.map.setView([latitude, longitude], 13);
+  }
+  previewCoordinates(): void {
+    this.trackingError.set('');
+    if (!this.latitudeInput.trim() || !this.longitudeInput.trim()) {
+      this.trackingError.set('TRACKING.COORDINATES_REQUIRED');
+      return;
+    }
+    const latitude = Number(this.latitudeInput);
+    const longitude = Number(this.longitudeInput);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+        || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      this.trackingError.set('TRACKING.INVALID_COORDINATES');
+      return;
+    }
+    this.selectedLocation.set({ latitude, longitude, label: this.locationLabel().trim() });
+  }
+  saveLocation(): void {
+    const selected = this.selectedLocation();
+    if (!selected || this.savingLocation() || !this.canEditLocation()) return;
+    const label = this.locationLabel().trim() || `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`;
+    this.trackingError.set('');
+    this.savingLocation.set(true);
+    this.http.post<SavedLocation>(
+      `${environment.serverBasePath}/v1/operations/shipments/${encodeURIComponent(this.id)}/location`,
+      { ...selected, label },
+    ).pipe(finalize(() => this.savingLocation.set(false))).subscribe({
+      next: saved => {
+        this.lastSavedLocation.set(saved);
+        this.selectedLocation.set(null);
+        this.locationLabel.set('');
+        this.latitudeInput = '';
+        this.longitudeInput = '';
+        this.ops.database.refreshNow();
+      },
+      error: (error: HttpErrorResponse) => this.trackingError.set(error.error?.detail || 'TRACKING.SAVE_ERROR'),
+    });
+  }
   batch(id: string) {
     return this.ops.database.data().batches.find((b) => b.id === id);
   }
@@ -123,3 +280,4 @@ export class ShipmentDetailComponent {
     });
   }
 }
+

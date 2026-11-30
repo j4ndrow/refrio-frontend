@@ -1,4 +1,4 @@
-import type { UserRole, SubscriptionPlan } from './user.entity';
+import type { UserRole } from './user.entity';
 
 /**
  * SignUpCommand — value object for user registration (BC 01: IAM).
@@ -11,7 +11,7 @@ export class SignUpCommand {
     public readonly firstName: string,
     public readonly lastName: string,
     public readonly role: UserRole,
-    public readonly subscriptionPlan: SubscriptionPlan,
-    public readonly sede: string
+    public readonly sede: string,
+    public readonly invitationCode: string
   ) {}
 }

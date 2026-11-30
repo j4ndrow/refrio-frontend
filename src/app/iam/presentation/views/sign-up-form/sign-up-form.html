@@ -44,7 +44,14 @@
 
         <div class="form-group">
           <label for="signup-username">{{ 'AUTH.USERNAME' | translate }}</label>
-          <input id="signup-username" type="text" [(ngModel)]="username" name="username" placeholder="" required />
+          <input id="signup-username" type="text" [(ngModel)]="username" name="username"
+            autocomplete="username" maxlength="40" aria-describedby="signup-username-feedback"
+            [attr.aria-invalid]="username().length > 0 && !usernameValid()"
+            (input)="iamStore.error.set(null)" required />
+          <p id="signup-username-feedback" class="role-hint"
+            [class.password-feedback--invalid]="username().length > 0 && !usernameValid()">
+            {{ 'AUTH.USERNAME_HINT' | translate }}
+          </p>
         </div>
 
         <div class="form-group">
@@ -89,31 +96,42 @@
           </p>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="signup-role">{{ 'AUTH.ROLE' | translate }}</label>
-            <select id="signup-role" [(ngModel)]="role" name="role">
-              @for (r of roles; track r) {
-                <option [value]="r">{{ r }}</option>
-              }
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="signup-plan">{{ 'AUTH.PLAN' | translate }}</label>
-            <select id="signup-plan" [(ngModel)]="subscriptionPlan" name="subscriptionPlan">
-              @for (p of plans; track p) {
-                <option [value]="p">{{ p }}</option>
-              }
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="signup-role">{{ 'AUTH.ROLE' | translate }}</label>
+          <select id="signup-role" [(ngModel)]="role" name="role"
+            (ngModelChange)="invitationCode.set(''); iamStore.error.set(null)">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+          <p class="role-hint">
+            @if (role() === 'Supervisor') {
+              {{ 'AUTH.ROLE_SUPERVISOR_HINT' | translate }}
+            } @else if (role() === 'Operario') {
+              {{ 'AUTH.ROLE_OPERATOR_HINT' | translate }}
+            } @else {
+              {{ 'AUTH.ROLE_RETAIL_HINT' | translate }}
+            }
+          </p>
         </div>
+
+        @if (role() !== 'Minorista') {
+          <div class="form-group">
+            <label for="signup-invitation">{{ 'AUTH.INVITATION_CODE' | translate }}</label>
+            <input id="signup-invitation" type="password" [(ngModel)]="invitationCode"
+              name="invitationCode" autocomplete="off" maxlength="128"
+              (input)="iamStore.error.set(null)" required />
+            <p class="role-hint">{{ 'AUTH.INVITATION_HINT' | translate }}</p>
+          </div>
+        }
 
         <div class="form-group">
           <label for="signup-sede">{{ 'AUTH.SEDE' | translate }}</label>
           <input id="signup-sede" type="text" [(ngModel)]="sede" name="sede" placeholder="" required />
         </div>
 
-        <button type="submit" class="btn-primary" id="btn-sign-up" [disabled]="iamStore.isLoading() || password().length < 8">
+        <button type="submit" class="btn-primary" id="btn-sign-up"
+          [disabled]="iamStore.isLoading() || !usernameValid() || password().length < 8 || (role() !== 'Minorista' && !invitationCode().trim())">
           @if (iamStore.isLoading()) {
             <span class="spinner"></span> {{ 'AUTH.SIGNUP_LOADING' | translate }}
           } @else {

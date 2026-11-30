@@ -54,3 +54,10 @@
 .password-feedback--valid {
   color: #15803d;
 }
+
+.role-hint {
+  margin: 0;
+  color: var(--color-gray-500);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}

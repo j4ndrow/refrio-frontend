@@ -71,8 +71,8 @@ export class IamStore {
       command.firstName,
       command.lastName,
       command.role,
-      command.subscriptionPlan,
-      command.sede
+      command.sede,
+      command.invitationCode
     );
     this.iamService.signUp(request).subscribe({
       next: () => {
@@ -80,7 +80,10 @@ export class IamStore {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.error.set(err.error?.message ?? 'Registration failed');
+        const response = err.error;
+        const detail = ['DOMAIN_VALIDATION', 'REQUEST_VALIDATION'].includes(response?.code)
+          ? response?.detail : null;
+        this.error.set(detail || response?.message || 'Registration failed');
         this.isLoading.set(false);
       },
     });

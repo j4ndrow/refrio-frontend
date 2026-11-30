@@ -60,8 +60,9 @@ export class OperationalMonitoringService {
   }
 
   alertsFor(audience?: string): OperationalAlert[] {
+    const scope = audience === 'Operario' ? 'Supervisor' : audience;
     return this.activeAlerts().filter(
-      (alert) => alert.audience === 'ALL' || !audience || alert.audience === audience,
+      (alert) => alert.audience === 'ALL' || !scope || alert.audience === scope,
     );
   }
 

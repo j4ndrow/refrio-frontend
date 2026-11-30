@@ -100,6 +100,11 @@ export const routes: Routes = [
           import('./shared/presentation/views/settings/settings').then(m => m.SettingsComponent),
       },
       {
+        path: 'plans',
+        loadComponent: () =>
+          import('./shared/presentation/views/plans/plans').then(m => m.PlansComponent),
+      },
+      {
         path: 'order-history',
         loadComponent: () =>
           import('./shared/presentation/views/order-history/order-history').then(m => m.OrderHistoryComponent),

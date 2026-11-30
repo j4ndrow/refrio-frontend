@@ -1,0 +1,61 @@
+<div class="plans-page">
+  <header class="plans-heading">
+    <div>
+      <span class="eyebrow">{{ 'PLANS.EYEBROW' | translate }}</span>
+      <h1>{{ 'PLANS.TITLE' | translate }}</h1>
+      <p>{{ 'PLANS.SUBTITLE' | translate }}</p>
+    </div>
+    <div class="current-plan">
+      <span>{{ 'PLANS.CURRENT_LABEL' | translate }}</span>
+      <strong>{{ iam.currentUser()?.subscriptionPlan || 'Basico' }}</strong>
+    </div>
+  </header>
+
+  <div class="demo-notice">
+    <span class="material-symbols-outlined" aria-hidden="true">info</span>
+    <span>{{ 'PLANS.DEMO_NOTICE' | translate }}</span>
+  </div>
+
+  @if (error()) { <p class="feedback error" role="alert">{{ error() | translate }}</p> }
+  @if (success()) { <p class="feedback success" role="status">{{ success() | translate }}</p> }
+
+  <div class="billing-switch" role="group" [attr.aria-label]="'PLANS.PERIOD' | translate">
+    <button type="button" [class.selected]="billing() === 'monthly'" [attr.aria-pressed]="billing() === 'monthly'"
+      (click)="billing.set('monthly')">{{ 'PLANS.MONTHLY' | translate }}</button>
+    <button type="button" [class.selected]="billing() === 'yearly'" [attr.aria-pressed]="billing() === 'yearly'"
+      (click)="billing.set('yearly')">{{ 'PLANS.YEARLY' | translate }}</button>
+  </div>
+
+  <section class="plans-grid">
+    @for (plan of plans; track plan.id) {
+      <article class="plan-card" [class.featured]="plan.id === 'Profesional'">
+        <div class="card-top">
+          <div>
+            <h2>{{ plan.name | translate }}</h2>
+            <p>{{ plan.description | translate }}</p>
+          </div>
+          @if (plan.id === 'Profesional') { <span class="popular">{{ 'PLANS.POPULAR' | translate }}</span> }
+        </div>
+        <div class="price">
+          <span>S/</span> {{ billing() === 'monthly' ? plan.monthly : plan.yearly }}
+          <small>{{ (billing() === 'monthly' ? 'PLANS.PER_MONTH' : 'PLANS.PER_YEAR') | translate }}</small>
+        </div>
+        <p class="includes">{{ 'PLANS.PROPOSED_BENEFITS' | translate }}</p>
+        <ul>
+          @for (feature of plan.features; track feature) {
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ feature | translate }}</li>
+          }
+        </ul>
+        @if (isCurrent(plan.id)) {
+          <button type="button" disabled>{{ 'PLANS.CURRENT' | translate }}</button>
+        } @else if (plan.id === 'Basico') {
+          <button type="button" disabled>{{ 'PLANS.BASIC' | translate }}</button>
+        } @else {
+          <button type="button" (click)="request(plan.id)" [disabled]="!!saving() || isPending(plan.id)">
+            {{ (isPending(plan.id) ? 'PLANS.REQUESTED' : 'PLANS.REQUEST') | translate }}
+          </button>
+        }
+      </article>
+    }
+  </section>
+</div>

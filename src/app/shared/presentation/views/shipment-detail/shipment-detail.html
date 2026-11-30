@@ -60,6 +60,84 @@
         <p class="flow-hint">{{ 'OPERATIONS.HISTORICAL_SHIPMENT_PROGRESS' | translate }}</p>
       }
     </section>
+    <section class="flow-card tracking-card">
+      <div class="tracking-heading">
+        <div>
+          <span class="tracking-eyebrow">{{ 'TRACKING.EYEBROW' | translate }}</span>
+          <h2>{{ 'TRACKING.TITLE' | translate }}</h2>
+          <p>{{ 'TRACKING.SUBTITLE' | translate }}</p>
+        </div>
+        <span class="tracking-status" [class.has-position]="!!position() || !!selectedLocation()">
+          {{ (selectedLocation() ? 'TRACKING.PREVIEW' : position() ? 'TRACKING.HAS_POSITION' : 'TRACKING.NO_POSITION') | translate }}
+        </span>
+      </div>
+      <div #shipmentMap class="tracking-map" [class.editable]="canEditLocation()"
+        role="application" [attr.aria-label]="'TRACKING.MAP_TITLE' | translate"></div>
+      @if (mapUnavailable()) {
+        <p class="flow-error" role="alert">{{ 'TRACKING.MAP_ERROR' | translate }}</p>
+      }
+      <div class="tracking-meta">
+        @if (selectedLocation()) {
+          <span>{{ 'TRACKING.PREVIEW_NOTE' | translate }}</span>
+        } @else if (position(); as location) {
+          <span><strong>{{ location.label }}</strong> · {{ 'TRACKING.LAST_UPDATED' | translate }}: {{ location.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        } @else {
+          <span>{{ 'TRACKING.REFERENCE_MAP' | translate }}</span>
+        }
+      </div>
+      @if (trackingError()) {
+        <p class="flow-error" role="alert">{{ trackingError() | translate }}</p>
+      }
+      @if (canEditLocation()) {
+        <div class="tracking-editor">
+          <p class="tracking-note">{{ 'TRACKING.EDITOR_HINT' | translate }}</p>
+          <label class="flow-field">
+            {{ 'TRACKING.LABEL' | translate }}
+            <input type="text" [ngModel]="locationLabel()" (ngModelChange)="locationLabel.set($event)"
+              [placeholder]="'TRACKING.LABEL_PLACEHOLDER' | translate" maxlength="250" />
+          </label>
+          <div class="tracking-coordinates">
+            <label class="flow-field">{{ 'TRACKING.LATITUDE' | translate }}
+              <input type="number" step="any" [(ngModel)]="latitudeInput" placeholder="-12.0464" />
+            </label>
+            <label class="flow-field">{{ 'TRACKING.LONGITUDE' | translate }}
+              <input type="number" step="any" [(ngModel)]="longitudeInput" placeholder="-77.0428" />
+            </label>
+          </div>
+          <div class="tracking-actions">
+            <button class="btn-secondary" type="button" (click)="previewCoordinates()">
+              {{ 'TRACKING.PREVIEW_COORDINATES' | translate }}
+            </button>
+            <button class="btn-primary" type="button" (click)="saveLocation()"
+              [disabled]="!selectedLocation() || savingLocation()">
+              {{ (savingLocation() ? 'TRACKING.SAVING' : 'TRACKING.SAVE') | translate }}
+            </button>
+          </div>
+          <p class="tracking-note">{{ 'TRACKING.ASSIGNMENT_HINT' | translate }}</p>
+        </div>
+      } @else if (ops.role() === 'Supervisor') {
+        <p class="tracking-note">{{ 'TRACKING.ASSIGNED_OTHER' | translate }}</p>
+      }
+      <div class="tracking-actions tracking-external">
+        @if (googlePositionUrl()) {
+          <a class="btn-secondary tracking-route" [href]="googlePositionUrl()" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+            {{ 'TRACKING.OPEN_POSITION' | translate }}
+          </a>
+        }
+        @if (googleSearchUrl() && canEditLocation()) {
+          <a class="btn-secondary tracking-route" [href]="googleSearchUrl()" target="_blank" rel="noopener noreferrer">
+            {{ 'TRACKING.SEARCH_GOOGLE' | translate }}
+          </a>
+        }
+        @if (googleMapsUrl()) {
+          <a class="btn-secondary tracking-route" [href]="googleMapsUrl()" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined" aria-hidden="true">route</span>
+            {{ 'TRACKING.OPEN_GOOGLE' | translate }}
+          </a>
+        }
+      </div>
+    </section>
     <div class="flow-grid">
       <section class="flow-card">
         <h2>{{ 'OPERATIONS.CARGO_AND_BATCHES' | translate }}</h2>

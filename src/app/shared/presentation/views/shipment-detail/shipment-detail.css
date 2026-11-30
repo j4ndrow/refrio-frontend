@@ -29,3 +29,25 @@
 
 .btn-whatsapp { width: 100%; padding: 10px; border-radius: 8px; background: #10b981; color: white; border: none; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; transition: background 0.2s; }
 .btn-whatsapp:hover { background: #059669; }
+
+.tracking-card { overflow: hidden; }
+.tracking-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.tracking-heading h2 { margin: 4px 0 6px; color: #142b56; }
+.tracking-heading p, .tracking-note { margin: 0; color: #64748b; font-size: .85rem; line-height: 1.5; }
+.tracking-eyebrow { color: #2563eb; text-transform: uppercase; letter-spacing: .1em; font-size: .7rem; font-weight: 800; }
+.tracking-status { flex-shrink: 0; border-radius: 999px; background: #f1f5f9; color: #475569; padding: 6px 10px; font-size: .72rem; font-weight: 700; }
+.tracking-status.has-position { color: #047857; background: #d1fae5; }
+.tracking-map { overflow: hidden; border-radius: 14px; background: #e2e8f0; height: 320px; }
+.tracking-map.editable { cursor: crosshair; }
+.tracking-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 9px 0 16px; color: #64748b; font-size: .74rem; }
+.tracking-meta a { color: #475569; }
+.tracking-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tracking-actions .btn-primary, .tracking-actions .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; margin: 0; }
+.tracking-route { text-decoration: none; }
+.tracking-actions .material-symbols-outlined { font-size: 18px; }
+.tracking-note { margin-top: 12px; }
+.tracking-editor { display: grid; gap: 14px; padding: 16px; margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.tracking-editor .tracking-note { margin: 0; }
+.tracking-coordinates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tracking-external { margin-top: 16px; }
+@media (max-width: 600px) { .tracking-heading { flex-direction: column; } .tracking-map { height: 260px; } }
