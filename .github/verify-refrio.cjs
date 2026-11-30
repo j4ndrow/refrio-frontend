@@ -100,6 +100,7 @@ async function main() {
   const google = await page.getByRole('link', { name: 'Ver ubicación en Google Maps' }).getAttribute('href');
   assert.match(google, /^https:\/\/www\.google\.com\/maps\/search\//);
   await page.screenshot({ path: 'refrio-mapa.png', fullPage: true });
+  await page.locator('.tracking-map').screenshot({ path: 'refrio-detalle-mapa.png' });
   console.log('Manual map marker and Google Maps link passed');
 
   await page.goto(base + '#/plans', { waitUntil: 'domcontentloaded' });
@@ -118,4 +119,3 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
-
