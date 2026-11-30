@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  serverBasePath: '/api'
+  serverBasePath: 'https://refrio-backend.onrender.com/api'
 };
