@@ -1,0 +1,26 @@
+name: Verify live Refrio backend
+on:
+  push:
+    branches: ['codex/refrio-funcionalidades']
+permissions:
+  contents: read
+jobs:
+  live-backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check health, endpoints and browser access
+        run: |
+          ready=false
+          for attempt in $(seq 1 36); do
+            if curl --max-time 25 -fsS https://refrio-backend-j4ndrow.onrender.com/actuator/health -o /tmp/refrio-health.json &&
+               curl --max-time 25 -fsS https://refrio-backend-j4ndrow.onrender.com/v3/api-docs -o /tmp/refrio-openapi.json &&
+               python3 -c "import json; h=json.load(open('/tmp/refrio-health.json')); p=json.load(open('/tmp/refrio-openapi.json'))['paths']; assert h['status']=='UP' and '/api/v1/operations/shipments/{id}/location' in p and '/api/v1/iam/users/me/plan-requests' in p"; then
+              ready=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" != "true" ]; then echo "Backend verification timed out"; exit 1; fi
+          curl --max-time 25 -fsS -X OPTIONS -H 'Origin: https://j4ndrow.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type' -D /tmp/refrio-cors https://refrio-backend-j4ndrow.onrender.com/api/users -o /dev/null
+          grep -iq '^access-control-allow-origin: https://j4ndrow.github.io' /tmp/refrio-cors
+          echo "Live backend health, new endpoints and GitHub Pages CORS passed"
