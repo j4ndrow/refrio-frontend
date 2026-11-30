@@ -65,8 +65,8 @@ export class ShipmentDetailComponent {
   private leaflet: LeafletApi | null = null;
   private marker: LeafletMarker | null = null;
   private drawnPoint: string | null = null;
-  latitudeInput = '';
-  longitudeInput = '';
+  latitudeInput: string | number = '';
+  longitudeInput: string | number = '';
   readonly position = computed(() => {
     const remote = this.shipment()?.location;
     const recent = this.lastSavedLocation();
@@ -172,12 +172,14 @@ export class ShipmentDetailComponent {
   }
   previewCoordinates(): void {
     this.trackingError.set('');
-    if (!this.latitudeInput.trim() || !this.longitudeInput.trim()) {
+    const latitudeText = String(this.latitudeInput ?? '').trim();
+    const longitudeText = String(this.longitudeInput ?? '').trim();
+    if (!latitudeText || !longitudeText) {
       this.trackingError.set('TRACKING.COORDINATES_REQUIRED');
       return;
     }
-    const latitude = Number(this.latitudeInput);
-    const longitude = Number(this.longitudeInput);
+    const latitude = Number(latitudeText);
+    const longitude = Number(longitudeText);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
         || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
       this.trackingError.set('TRACKING.INVALID_COORDINATES');
