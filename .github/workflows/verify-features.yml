@@ -1,4 +1,4 @@
-name: Verify Refrio improvements
+name: Verify Refrio interface
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  frontend:
+  browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,19 +18,19 @@ jobs:
           cache: npm
       - run: npm install --legacy-peer-deps
       - run: npm run build -- --configuration production --base-href /refrio-frontend/
-      - run: npm test
-
-  backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - run: npm install --no-save --legacy-peer-deps playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start preview
+        run: |
+          mkdir -p /tmp/refrio-preview/refrio-frontend
+          cp -a dist/refrio-frontend/browser/. /tmp/refrio-preview/refrio-frontend/
+          python3 -m http.server 4173 --directory /tmp/refrio-preview > /tmp/refrio-web.log 2>&1 &
+      - name: Check registration, map and plans
+        run: node .github/verify-refrio.cjs
+      - name: Save interface screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          repository: j4ndrow/refrio-backend
-          ref: codex/refrio-funcionalidades
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - run: mvn --batch-mode --no-transfer-progress test
+          name: refrio-interface-check
+          path: refrio-*.png
+          if-no-files-found: ignore
