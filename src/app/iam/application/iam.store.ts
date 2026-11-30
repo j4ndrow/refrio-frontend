@@ -54,7 +54,7 @@ export class IamStore {
         this.error.set(
           err.status === 401
             ? 'Usuario o contraseña incorrectos.'
-            : 'No se pudo conectar con la API de inicio de sesión. En local, ejecuta npm run api y reinicia npm start.',
+            : 'No se pudo conectar con el servidor. Inténtalo más tarde.',
         );
         this.isLoading.set(false);
       },
