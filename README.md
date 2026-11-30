@@ -1,5 +1,8 @@
 # RefrioFrontend
 
+> **Copia personal para desarrollo local:** `main` usa `/api` y el proxy de Angular envía las peticiones a `http://localhost:8080`. Inicia primero tu propio backend y base de datos siguiendo el README de [refrio-backend](https://github.com/j4ndrow/refrio-backend). Esta copia todavía no tiene un backend propio publicado; para un despliegue, configura su URL independiente. Las demás ramas conservan su configuración original y deben revisarse antes de usarlas.
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
 
 ## Development server
