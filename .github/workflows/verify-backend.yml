@@ -1,0 +1,20 @@
+name: Verify Refrio backend
+on:
+  push:
+    branches: ['codex/refrio-funcionalidades']
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: j4ndrow/refrio-backend
+          ref: codex/refrio-funcionalidades
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn --batch-mode --no-transfer-progress test

@@ -7,12 +7,9 @@ import { environment } from '../../../../../environments/environment';
 
 type PlanCode = 'Basico' | 'Profesional' | 'Empresarial';
 type Billing = 'monthly' | 'yearly';
-interface PlanRequest {
-  id: string;
+interface DemoPlanSelection {
   plan: PlanCode;
-  billing: Billing;
-  status: string;
-  createdAt: string;
+  mode: 'SIMULATED';
 }
 interface Plan {
   id: PlanCode;
@@ -33,9 +30,8 @@ interface Plan {
 export class PlansComponent {
   readonly iam = inject(IamStore);
   private readonly http = inject(HttpClient);
-  private readonly endpoint = environment.serverBasePath + '/v1/iam/users/me/plan-requests';
+  private readonly endpoint = environment.serverBasePath + '/v1/iam/users/me/demo-plan';
   readonly billing = signal<Billing>('monthly');
-  readonly requests = signal<PlanRequest[]>([]);
   readonly saving = signal<PlanCode | null>(null);
   readonly error = signal('');
   readonly success = signal('');
@@ -48,26 +44,20 @@ export class PlansComponent {
       features: ['PLANS.ENTERPRISE_1', 'PLANS.ENTERPRISE_2', 'PLANS.ENTERPRISE_3'] },
   ];
 
-  constructor() { this.loadRequests(); }
-
   isCurrent(plan: PlanCode): boolean {
     return (this.iam.currentUser()?.subscriptionPlan || 'Basico') === plan;
   }
 
-  isPending(plan: PlanCode): boolean {
-    return this.requests().some(item => item.plan === plan && item.billing === this.billing() && item.status === 'PENDING');
-  }
-
-  request(plan: PlanCode): void {
-    if (plan === 'Basico' || this.saving() || this.isPending(plan)) return;
+  selectPlan(plan: PlanCode): void {
+    if (this.saving() || this.isCurrent(plan)) return;
     this.error.set('');
     this.success.set('');
     this.saving.set(plan);
-    this.http.post<PlanRequest>(this.endpoint, { plan, billing: this.billing() })
+    this.http.post<DemoPlanSelection>(this.endpoint, { plan })
       .pipe(finalize(() => this.saving.set(null)))
       .subscribe({
-        next: item => {
-          this.requests.update(items => [...items.filter(existing => existing.id !== item.id), item]);
+        next: () => {
+          this.iam.loadCurrentUser();
           this.success.set('PLANS.REQUEST_SUCCESS');
         },
         error: (error: HttpErrorResponse) => {
@@ -76,10 +66,4 @@ export class PlansComponent {
       });
   }
 
-  private loadRequests(): void {
-    this.http.get<PlanRequest[]>(this.endpoint).subscribe({
-      next: items => this.requests.set(items),
-      error: () => this.error.set('PLANS.LOAD_ERROR'),
-    });
-  }
 }

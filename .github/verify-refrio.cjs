@@ -24,7 +24,7 @@ async function main() {
   };
   let registration;
   let savedLocation;
-  let planRequest;
+  let planSelection;
 
   await page.route('**/api/**', async route => {
     const request = route.request();
@@ -40,12 +40,10 @@ async function main() {
       body = user;
     } else if (url.pathname === '/api/operations' && request.method() === 'GET') {
       body = database;
-    } else if (url.pathname.endsWith('/plan-requests') && request.method() === 'GET') {
-      body = planRequest ? [planRequest] : [];
-    } else if (url.pathname.endsWith('/plan-requests') && request.method() === 'POST') {
-      planRequest = { ...request.postDataJSON(), id: 'demo-request', userId: 1,
-        status: 'PENDING', createdAt: '2026-11-30T20:00:00Z' };
-      body = planRequest;
+    } else if (url.pathname.endsWith('/demo-plan') && request.method() === 'POST') {
+      planSelection = request.postDataJSON();
+      user.subscriptionPlan = planSelection.plan;
+      body = { plan: user.subscriptionPlan, mode: 'SIMULATED' };
     } else if (url.pathname.endsWith('/location') && request.method() === 'POST') {
       savedLocation = request.postDataJSON();
       shipment.location = { ...savedLocation, source: 'MANUAL', updatedAt: '2026-11-30T20:00:00Z' };
@@ -107,12 +105,16 @@ async function main() {
   await page.getByText('Planes para tu operación').waitFor();
   const professional = page.locator('.plan-card').filter({ hasText: 'Profesional' });
   assert.match(await professional.innerText(), /129/);
-  await professional.getByRole('button', { name: 'Solicitar mejora' }).click();
-  await page.getByText('Solicitud de demostración guardada.', { exact: false }).waitFor();
-  assert.equal(planRequest.plan, 'Profesional');
-  assert.equal(planRequest.billing, 'monthly');
+  await professional.getByRole('button', { name: 'Elegir plan de demostración' }).click();
+  await page.getByText('Plan de demostración actualizado.', { exact: false }).waitFor();
+  assert.equal(planSelection.plan, 'Profesional');
+  await page.waitForFunction(() => document.querySelector('.current-plan strong')?.textContent?.trim() === 'Profesional');
+  const basic = page.locator('.plan-card').filter({ hasText: 'Básico' });
+  await basic.getByRole('button', { name: 'Elegir plan de demostración' }).click();
+  await page.waitForFunction(() => document.querySelector('.current-plan strong')?.textContent?.trim() === 'Basico');
+  assert.equal(planSelection.plan, 'Basico');
   await page.screenshot({ path: 'refrio-planes.png', fullPage: true });
-  console.log('Plan comparison and demo request passed');
+  console.log('Plan comparison and simulated plan changes passed');
 
   assert.deepEqual(errors, [], 'No uncaught frontend errors');
   await browser.close();

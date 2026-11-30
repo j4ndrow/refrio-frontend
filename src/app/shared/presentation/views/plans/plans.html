@@ -48,11 +48,9 @@
         </ul>
         @if (isCurrent(plan.id)) {
           <button type="button" disabled>{{ 'PLANS.CURRENT' | translate }}</button>
-        } @else if (plan.id === 'Basico') {
-          <button type="button" disabled>{{ 'PLANS.BASIC' | translate }}</button>
         } @else {
-          <button type="button" (click)="request(plan.id)" [disabled]="!!saving() || isPending(plan.id)">
-            {{ (isPending(plan.id) ? 'PLANS.REQUESTED' : 'PLANS.REQUEST') | translate }}
+          <button type="button" (click)="selectPlan(plan.id)" [disabled]="!!saving()">
+            {{ 'PLANS.REQUEST' | translate }}
           </button>
         }
       </article>
