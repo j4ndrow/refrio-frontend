@@ -1,0 +1,70 @@
+name: Verify personal Refrio deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/verify-refrio-connection.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check published sites and API connection
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          frontend = "https://j4ndrow.github.io/refrio-frontend/"
+          landing = "https://j4ndrow.github.io/refrio-website/"
+          backend = "https://refrio-backend-j4ndrow.onrender.com"
+          origin = "https://j4ndrow.github.io"
+
+          for url in (landing, frontend):
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  assert response.status == 200, f"Site failed: {url}"
+          print("Landing and frontend are reachable")
+
+          with urllib.request.urlopen(backend + "/actuator/health", timeout=120) as response:
+              health = json.load(response)
+              assert health.get("status") == "UP", health
+          print("Backend health is UP")
+
+          preflight = urllib.request.Request(
+              backend + "/api/session",
+              method="OPTIONS",
+              headers={
+                  "Origin": origin,
+                  "Access-Control-Request-Method": "POST",
+                  "Access-Control-Request-Headers": "content-type",
+              },
+          )
+          with urllib.request.urlopen(preflight, timeout=60) as response:
+              assert response.headers.get("Access-Control-Allow-Origin") == origin
+              assert "POST" in response.headers.get("Access-Control-Allow-Methods", "")
+          print("CORS permits the GitHub Pages frontend")
+
+          payload = json.dumps({
+              "username": "refrio-check-" + os.environ["GITHUB_RUN_ID"],
+              "password": "not-a-real-password",
+          }).encode("utf-8")
+          login = urllib.request.Request(
+              backend + "/api/session",
+              data=payload,
+              method="POST",
+              headers={"Content-Type": "application/json", "Origin": origin},
+          )
+          try:
+              urllib.request.urlopen(login, timeout=60)
+              raise AssertionError("A nonexistent user unexpectedly signed in")
+          except urllib.error.HTTPError as error:
+              assert error.code == 401, f"Unexpected login response: {error.code}"
+              assert error.headers.get("Access-Control-Allow-Origin") == origin
+          print("Login endpoint responds and rejects invalid credentials")
+          PY
