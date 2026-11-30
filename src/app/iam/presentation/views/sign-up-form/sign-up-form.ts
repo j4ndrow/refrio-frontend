@@ -38,6 +38,8 @@ export class SignUpFormComponent {
   }
 
   onSubmit(): void {
+    if (this.password().length < 8) return;
+
     const command = new SignUpCommand(
       this.username(),
       this.email(),

@@ -39,3 +39,18 @@
   align-items: flex-start;
   padding-top: 60px;
 }
+
+.password-feedback {
+  margin: 0;
+  color: var(--color-gray-500);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.password-feedback--invalid {
+  color: #b91c1c;
+}
+
+.password-feedback--valid {
+  color: #15803d;
+}

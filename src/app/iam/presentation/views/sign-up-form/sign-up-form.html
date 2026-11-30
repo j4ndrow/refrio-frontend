@@ -60,13 +60,33 @@
               [type]="showPassword() ? 'text' : 'password'"
               [(ngModel)]="password"
               name="password"
-              placeholder="Create a strong password"
+              [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
+              (input)="iamStore.error.set(null)"
+              [attr.aria-invalid]="password().length > 0 && password().length < 8"
+              aria-describedby="signup-password-feedback"
+              minlength="8"
               required
             />
             <button type="button" class="toggle-password" (click)="togglePassword()" id="btn-toggle-signup-password">
               <span class="material-symbols-outlined">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
             </button>
           </div>
+          <p
+            id="signup-password-feedback"
+            class="password-feedback"
+            [class.password-feedback--invalid]="password().length > 0 && password().length < 8"
+            [class.password-feedback--valid]="password().length >= 8"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            @if (password().length === 0) {
+              {{ 'AUTH.PASSWORD_GUIDANCE' | translate }}
+            } @else if (password().length < 8) {
+              {{ 'AUTH.PASSWORD_TOO_SHORT' | translate }}
+            } @else {
+              {{ 'AUTH.PASSWORD_ACCEPTED' | translate }}
+            }
+          </p>
         </div>
 
         <div class="form-row">
@@ -93,7 +113,7 @@
           <input id="signup-sede" type="text" [(ngModel)]="sede" name="sede" placeholder="" required />
         </div>
 
-        <button type="submit" class="btn-primary" id="btn-sign-up" [disabled]="iamStore.isLoading()">
+        <button type="submit" class="btn-primary" id="btn-sign-up" [disabled]="iamStore.isLoading() || password().length < 8">
           @if (iamStore.isLoading()) {
             <span class="spinner"></span> {{ 'AUTH.SIGNUP_LOADING' | translate }}
           } @else {
