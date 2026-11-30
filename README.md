@@ -1,5 +1,9 @@
 # RefrioFrontend
 
+> **Aplicación publicada:** [Abrir Refrio](https://j4ndrow.github.io/refrio-frontend/). La pantalla es pública, pero el inicio de sesión y el registro necesitan un backend propio publicado y configurado.
+>
+> **Landing:** [Refrio Website](https://j4ndrow.github.io/refrio-website/).
+
 > **Copia personal para desarrollo local:** `main` usa `/api` y el proxy de Angular envía las peticiones a `http://localhost:8080`. Inicia primero tu propio backend y base de datos siguiendo el README de [refrio-backend](https://github.com/j4ndrow/refrio-backend). Esta copia todavía no tiene un backend propio publicado; para un despliegue, configura su URL independiente. Las demás ramas conservan su configuración original y deben revisarse antes de usarlas.
 
 
