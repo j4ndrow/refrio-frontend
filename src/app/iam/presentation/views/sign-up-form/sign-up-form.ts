@@ -1,10 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { IamStore } from '../../../application/iam.store';
 import { SignUpCommand } from '../../../domain/model/sign-up.command';
-import type { UserRole, SubscriptionPlan } from '../../../domain/model/user.entity';
+import type { UserRole } from '../../../domain/model/user.entity';
 import { TranslationService } from '../../../../shared/services/translation.service';
 
 @Component({
@@ -20,25 +20,20 @@ export class SignUpFormComponent {
   password = signal('');
   firstName = signal('');
   lastName = signal('');
-  role = signal<UserRole>('Operario');
-  subscriptionPlan = signal<SubscriptionPlan>('Basico');
+  role = signal<UserRole>('Minorista');
+  invitationCode = signal('');
   sede = signal('');
   showPassword = signal(false);
+  usernameValid = computed(() => /^[A-Za-z0-9._-]{3,40}$/.test(this.username().trim()));
 
   roles: UserRole[] = ['Supervisor', 'Operario', 'Minorista'];
-  plans: SubscriptionPlan[] = ['Basico', 'Profesional', 'Empresarial'];
-
   constructor(
     public iamStore: IamStore,
     public translationService: TranslationService,
-    route: ActivatedRoute,
-  ) {
-    const plan = this.plans.find((option) => option === route.snapshot.queryParamMap.get('plan'));
-    if (plan) this.subscriptionPlan.set(plan);
-  }
+  ) {}
 
   onSubmit(): void {
-    if (this.password().length < 8) return;
+    if (!this.usernameValid() || this.password().length < 8 || (this.role() !== 'Minorista' && !this.invitationCode().trim())) return;
 
     const command = new SignUpCommand(
       this.username(),
@@ -47,8 +42,8 @@ export class SignUpFormComponent {
       this.firstName(),
       this.lastName(),
       this.role(),
-      this.subscriptionPlan(),
-      this.sede()
+      this.sede(),
+      this.role() === 'Minorista' ? '' : this.invitationCode().trim()
     );
     this.iamStore.signUp(command);
   }

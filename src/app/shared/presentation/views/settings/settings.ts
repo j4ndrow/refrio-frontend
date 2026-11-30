@@ -7,12 +7,20 @@ import { SignInAssembler } from '../../../../iam/infrastructure/sign-in-assemble
 import { UsersResponse } from '../../../../iam/infrastructure/users-response';
 import { environment } from '../../../../../environments/environment';
 import { finalize } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
-@Component({selector:'app-settings',standalone:true,imports:[FormsModule,TranslatePipe],
+@Component({selector:'app-settings',standalone:true,imports:[FormsModule,TranslatePipe,RouterLink],
   template:`<div class="flow-page"><header><h1>{{'SETTINGS.TITLE'|translate}}</h1>
     <p>Los cambios de perfil se guardan en el backend Refrio.</p></header>
     @if(error()){<p class="flow-error" role="alert">{{error()}}</p>}
     @if(success()){<p class="flow-success" role="status">{{success()}}</p>}
+    <section class="flow-card">
+      <h2>{{'PLANS.CURRENT_TITLE'|translate}}</h2>
+      <p>{{'PLANS.CURRENT_LABEL'|translate}}: <strong>{{iam.currentUser()?.subscriptionPlan || 'Basico'}}</strong></p>
+      <a class="btn-primary" routerLink="/plans" style="display:inline-flex;width:auto;margin-top:12px;text-decoration:none">
+        {{'PLANS.VIEW_PLANS'|translate}}
+      </a>
+    </section>
     <section class="flow-card"><h2>Perfil personal</h2>
       <p>Usuario: <strong>{{iam.currentUser()?.username}}</strong> · Rol: {{iam.currentUser()?.role}}</p>
       <form (ngSubmit)="save()" style="display:grid;gap:14px;max-width:520px">

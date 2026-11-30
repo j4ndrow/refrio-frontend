@@ -54,10 +54,14 @@ export class OperationsApiService {
       }
     } catch {
       if (version === this.version)
-        this.error.set('No se pudo consultar la API. Comprueba que npm run api esté activo.');
+        this.error.set('No se pudo consultar el servidor. Inténtalo nuevamente en unos momentos.');
     } finally {
       if (version === this.version) this.loading.set(false);
     }
+  }
+
+  refreshNow(): void {
+    void this.refresh();
   }
 
   async execute<T>(command: string, args: unknown[]): Promise<T> {

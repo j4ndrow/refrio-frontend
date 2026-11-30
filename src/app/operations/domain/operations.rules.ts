@@ -39,6 +39,8 @@ export interface Shipment {
   status: ShipmentStatus;
   driver: string;
   vehicle: string;
+  location?: { latitude: number; longitude: number; label: string; source: 'MANUAL'; updatedAt: string };
+  trackingOperatorId?: string;
   clientId?: string;
   clientName?: string;
   recipientId?: string;

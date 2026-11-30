@@ -82,6 +82,15 @@ export class LayoutComponent {
       ];
     }
 
+    if (role === 'Operario') {
+      return [
+        { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
+        { label: 'Inventory', icon: 'inventory_2', route: '/inventory' },
+        { label: 'Shipments', icon: 'local_shipping', route: '/shipments' },
+        { label: 'Alerts', icon: 'warning', route: '/alerts' },
+      ];
+    }
+
     // Por defecto (Distribuidor / Supervisor)
     return [
       { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
@@ -94,7 +103,10 @@ export class LayoutComponent {
     ];
   });
 
-  bottomItems: NavItem[] = [{ label: 'Settings', icon: 'settings', route: '/settings' }];
+  bottomItems: NavItem[] = [
+    { label: 'Plans', icon: 'workspace_premium', route: '/plans' },
+    { label: 'Settings', icon: 'settings', route: '/settings' },
+  ];
 
   toggleSidebar(): void {
     this.sidebarOpen.update((v) => !v);
