@@ -1,0 +1,24 @@
+name: Verify published Refrio frontend
+on:
+  push:
+    branches: ['codex/refrio-funcionalidades']
+permissions:
+  contents: read
+jobs:
+  live-frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check published app and translations
+        run: |
+          ready=false
+          for attempt in $(seq 1 24); do
+            if curl --max-time 20 -fsS 'https://j4ndrow.github.io/refrio-frontend/?release=manual-location' -o /tmp/refrio-index.html &&
+               curl --max-time 20 -fsS 'https://j4ndrow.github.io/refrio-frontend/i18n/es.json?release=manual-location' -o /tmp/refrio-es.json &&
+               python3 -c "import json; p=json.load(open('/tmp/refrio-es.json')); h=open('/tmp/refrio-index.html').read(); assert 'PREVIEW_COORDINATES' in p['TRACKING'] and 'REQUEST_SUCCESS' in p['PLANS'] and 'leaflet' in h.lower()"; then
+              ready=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" != "true" ]; then echo "Published app verification timed out"; exit 1; fi
+          echo "GitHub Pages is serving the new app assets"
