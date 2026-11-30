@@ -1,0 +1,28 @@
+name: Verify final Refrio release
+on:
+  push:
+    branches: ['codex/refrio-funcionalidades']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check published simulated plans and backend
+        run: |
+          ready=false
+          for attempt in $(seq 1 45); do
+            if curl --max-time 20 -fsS 'https://j4ndrow.github.io/refrio-frontend/i18n/es.json?release=demo-plan' -o /tmp/refrio-final-es.json &&
+               python3 -c "import json; p=json.load(open('/tmp/refrio-final-es.json')); assert p['PLANS']['REQUEST']=='Elegir plan de demostración'" &&
+               curl --max-time 25 -fsS 'https://refrio-backend-j4ndrow.onrender.com/actuator/health' -o /tmp/refrio-final-health.json &&
+               curl --max-time 25 -fsS 'https://refrio-backend-j4ndrow.onrender.com/v3/api-docs' -o /tmp/refrio-final-openapi.json &&
+               python3 -c "import json; h=json.load(open('/tmp/refrio-final-health.json')); p=json.load(open('/tmp/refrio-final-openapi.json'))['paths']; assert h['status']=='UP' and '/api/v1/iam/users/me/demo-plan' in p and '/api/v1/operations/shipments/{id}/location' in p"; then
+              ready=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" != "true" ]; then echo "Final release verification timed out"; exit 1; fi
+          code=$(curl --max-time 25 -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"plan":"Profesional"}' 'https://refrio-backend-j4ndrow.onrender.com/api/v1/iam/users/me/demo-plan')
+          test "$code" = "401"
+          echo "Published app, backend health, new endpoints and authentication passed"
