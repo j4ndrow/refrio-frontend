@@ -17,9 +17,6 @@ concurrency:
 
 jobs:
   build:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
@@ -33,13 +30,12 @@ jobs:
           cache: npm
 
       - name: Instalar dependencias
-        run: npm install --legacy-peer-deps # Cambiado a npm install para evitar fallos estrictos del lockfile
+        run: npm install --legacy-peer-deps
 
       - name: Compilar Angular
         run: npx ng build refrio-frontend --configuration production --base-href /refrio-frontend/
 
       - name: Generar 404.html para rutas SPA
-        # Duplica el index.html para que GitHub Pages soporte las rutas internas de Angular
         run: cp ./dist/refrio-frontend/browser/index.html ./dist/refrio-frontend/browser/404.html
 
       - name: Configurar GitHub Pages
@@ -50,6 +46,14 @@ jobs:
         with:
           path: ./dist/refrio-frontend/browser
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
