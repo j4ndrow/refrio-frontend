@@ -1,5 +1,9 @@
 {
   "MONITORING": {
+    "RISK_METRICS": "Risk control",
+    "OPEN_INCIDENTS": "Open incidents",
+    "RESOLVED_INCIDENTS": "Resolved incidents",
+    "HELD_UNITS": "Units on hold",
     "SIMULATION": "Temperature simulation",
     "SIMULATION_HINT": "Generate demonstration readings for this product. Choose a scenario; the server can repeat it every minute.",
     "MODE": "Current scenario",

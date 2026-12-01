@@ -1,5 +1,9 @@
 {
   "MONITORING": {
+    "RISK_METRICS": "Control de riesgos",
+    "OPEN_INCIDENTS": "Incidencias pendientes",
+    "RESOLVED_INCIDENTS": "Incidencias resueltas",
+    "HELD_UNITS": "Unidades inmovilizadas",
     "SIMULATION": "Simulación de temperatura",
     "SIMULATION_HINT": "Genera lecturas de demostración del producto. Selecciona un escenario; el servidor puede repetirlo cada minuto.",
     "MODE": "Escenario actual",

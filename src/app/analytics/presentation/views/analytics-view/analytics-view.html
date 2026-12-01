@@ -14,6 +14,15 @@
       <span>{{ 'OPERATIONS.UNITS_RECORDED_AS_WASTE' | translate }}</span><strong>{{ losses() }}</strong>
     </div>
   </div>
+  <section class="flow-card">
+    <h2>{{ 'MONITORING.RISK_METRICS' | translate }}</h2>
+    <div class="flow-metrics">
+      <div class="flow-card"><span>{{ 'MONITORING.OPEN_INCIDENTS' | translate }}</span><strong>{{ riskCount() }}</strong></div>
+      <div class="flow-card"><span>{{ 'MONITORING.RESOLVED_INCIDENTS' | translate }}</span><strong>{{ resolvedCount() }}</strong></div>
+      <div class="flow-card"><span>{{ 'MONITORING.HELD_UNITS' | translate }}</span><strong>{{ heldUnits() }}</strong></div>
+    </div>
+    <a routerLink="/alerts">{{ 'OPERATIONS.REVIEW_ALERTS' | translate }}</a>
+  </section>
   <div class="flow-grid">
     <section class="flow-card">
       <h2>{{ 'OPERATIONS.UNITS_BY_PRODUCT' | translate }}</h2>
