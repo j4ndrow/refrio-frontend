@@ -387,7 +387,15 @@
     "RETAIL_ACCOUNT": "Retail account",
     "RETAIL_ACCOUNT_HINT": "Link a retail account so they can receive and confirm shipments for this client.",
     "SAVE_LINK_ERROR": "Could not save account link.",
-    "SHIPMENT_ACCOUNT_HINT": "Only clients with a linked retail account will be able to confirm receipt in their portal."
+    "SHIPMENT_ACCOUNT_HINT": "Only clients with a linked retail account will be able to confirm receipt in their portal.",
+    "MANAGE_RECIPIENTS": "Manage recipients",
+    "VIEW_LINKED_RECIPIENTS": "View linked clients",
+    "EMPTY_SUPERVISOR": "No linked clients. Register a client and select a retailer account before creating a shipment.",
+    "EMPTY_OPERATOR": "No linked clients. Ask the Supervisor to link a client to a retailer account.",
+    "BACK_TO_SHIPMENT": "Back to create shipment",
+    "OPERATOR_READ_ONLY": "View clients eligible to receive shipments. Only supervisors can create clients or link accounts.",
+    "READ_ONLY": "Read only",
+    "CLIENT_LOAD_ERROR": "Could not load clients."
   },
   "SETTINGS": {
     "BREADCRUMB_DASHBOARD": "Dashboard / ",

@@ -387,7 +387,15 @@
     "RETAIL_ACCOUNT": "Cuenta de bodeguero",
     "RETAIL_ACCOUNT_HINT": "Vincula una cuenta de bodeguero para que pueda recibir y confirmar los envíos de este cliente.",
     "SAVE_LINK_ERROR": "No se pudo guardar la vinculación de la cuenta.",
-    "SHIPMENT_ACCOUNT_HINT": "Solo los clientes con una cuenta de bodeguero vinculada podrán confirmar la recepción en su portal."
+    "SHIPMENT_ACCOUNT_HINT": "Solo los clientes con una cuenta de bodeguero vinculada podrán confirmar la recepción en su portal.",
+    "MANAGE_RECIPIENTS": "Gestionar clientes receptores",
+    "VIEW_LINKED_RECIPIENTS": "Consultar clientes vinculados",
+    "EMPTY_SUPERVISOR": "No hay clientes vinculados. Registra un cliente y selecciona una cuenta de Minorista antes de crear el despacho.",
+    "EMPTY_OPERATOR": "No hay clientes vinculados. Solicita al Supervisor que vincule un cliente con una cuenta de Minorista.",
+    "BACK_TO_SHIPMENT": "Volver a crear despacho",
+    "OPERATOR_READ_ONLY": "Consulta los clientes habilitados para recibir despachos. Solo el Supervisor puede crear clientes o vincular cuentas.",
+    "READ_ONLY": "Solo consulta",
+    "CLIENT_LOAD_ERROR": "No se pudieron cargar los clientes."
   },
   "SETTINGS": {
     "BREADCRUMB_DASHBOARD": "Tablero / ",
