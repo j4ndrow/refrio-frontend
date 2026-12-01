@@ -44,6 +44,14 @@ export class InventoryDetailComponent {
   error = signal('');
   success = signal('');
   temperature: number | null = null;
+  simulationMode = computed(() => (this.ops.database.data()['temperature-simulations'] || []).find(s => s.id === this.id)?.mode ?? 'off');
+  async setSimulation(mode: 'normal' | 'risk' | 'off') {
+    this.error.set(''); this.success.set('');
+    try {
+      await this.ops.database.execute<void>('setTemperatureSimulation', [this.id, mode]);
+      this.success.set(mode === 'off' ? 'MONITORING.STOPPED' : 'MONITORING.STARTED');
+    } catch (e) { this.error.set((e as Error).message); }
+  }
   form = {
     id: '',
     quantity: 1,

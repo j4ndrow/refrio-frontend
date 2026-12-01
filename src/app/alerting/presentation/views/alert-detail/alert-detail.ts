@@ -43,7 +43,7 @@ export class AlertDetailComponent {
   async update(stage: 'review' | 'action' | 'resolve') {
     try {
       const a = this.alert();
-      if (!a) return;
+      if (!a || a.readOnly) return;
       await this.ops.updateIncident(
         this.id,
         stage,

@@ -13,6 +13,8 @@ function emptyDatabase(): OperationsDatabase {
     shipments: [],
     clients: [],
     incidents: [],
+    alerts: [],
+    'temperature-simulations': [],
     losses: [],
     telemetry: [],
     events: [],
@@ -82,8 +84,8 @@ export class OperationsApiService {
       return response.result;
     } catch (error) {
       throw new Error(
-        error instanceof HttpErrorResponse && error.error?.message
-          ? error.error.message
+        error instanceof HttpErrorResponse && (error.error?.detail || error.error?.message)
+          ? (error.error.detail || error.error.message)
           : 'La API no confirmó el guardado. Consulta el estado antes de reintentar.',
       );
     } finally {

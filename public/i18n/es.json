@@ -1,4 +1,24 @@
 {
+  "MONITORING": {
+    "RISK_METRICS": "Control de riesgos",
+    "OPEN_INCIDENTS": "Incidencias pendientes",
+    "RESOLVED_INCIDENTS": "Incidencias resueltas",
+    "HELD_UNITS": "Unidades inmovilizadas",
+    "SIMULATION": "Simulación de temperatura",
+    "SIMULATION_HINT": "Genera lecturas de demostración del producto. Selecciona un escenario; el servidor puede repetirlo cada minuto.",
+    "MODE": "Escenario actual",
+    "MODE_off": "Detenido",
+    "MODE_normal": "Temperatura normal",
+    "MODE_risk": "Temperatura fuera de rango",
+    "NORMAL": "Simular temperatura normal",
+    "RISK": "Simular riesgo térmico",
+    "STOP": "Detener simulación",
+    "STARTED": "Escenario activado. Revisa las alertas y los lotes.",
+    "STOPPED": "Simulación detenida.",
+    "HOLD_HINT": "Una temperatura anormal inmoviliza los lotes afectados. Recuperar la temperatura no libera automáticamente los alimentos.",
+    "NOTICE": "Aviso del despacho",
+    "RECIPIENT_NOTICE": "El equipo de almacén está a cargo de revisar este riesgo. Puedes consultar el estado de tu despacho."
+  },
   "TRACKING": {
     "EYEBROW": "Trazabilidad del despacho",
     "TITLE": "Ubicación simulada del envío",
