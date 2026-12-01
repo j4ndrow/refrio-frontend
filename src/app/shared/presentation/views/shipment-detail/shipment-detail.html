@@ -38,7 +38,7 @@
             {{ 'OPERATIONS.THE_DELIVERY_WAS_REJECTED_RESERVED_STOCK_IS_NOT_AUTOMATICALLY' | translate }}
           </p>
         }
-        @if (ops.role() === 'Supervisor' && nextStatus(s.status)) {
+        @if (canEditLocation() && nextStatus(s.status)) {
           <button class="btn-primary" (click)="advance()">
             {{ s.status === 'Preparing'
                 ? ('OPERATIONS.CONFIRM_VEHICLE_DEPARTURE' | translate)
