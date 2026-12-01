@@ -42,6 +42,7 @@
               <td class="fw-600 text-gray-900">{{ alert.id }}</td>
               <td class="text-gray-900">
                 {{ alert.type | translate }}
+                @if(alert.escalated){<small class="escalated-label">{{'POLISH.ESCALATED'|translate}}</small>}
                 @if (alert.automatic) {
                   <span class="automatic-label">{{ 'OPERATIONS.AUTOMATIC_RULE' | translate }}</span>
                 }

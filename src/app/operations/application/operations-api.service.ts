@@ -31,6 +31,8 @@ export class OperationsApiService {
   readonly loading = signal(true);
   readonly saving = signal(false);
   private version = 0;
+  private refreshing=false;
+  readonly lastSync=signal<string|null>(null);
 
   constructor() {
     effect(() => {
@@ -38,26 +40,31 @@ export class OperationsApiService {
       this.version++;
       this.data.set(emptyDatabase());
       this.error.set('');
+      this.lastSync.set(null);
+      this.refreshing=false;
       this.loading.set(!!user);
       if (user) untracked(() => void this.refresh());
     });
-    const timer = setInterval(() => void this.refresh(), 5000);
+    const timer = setInterval(() => {if(document.visibilityState==='visible')void this.refresh();}, 10000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
   private async refresh(): Promise<void> {
-    if (!this.iam.currentUser() || this.saving()) return;
+    if (!this.iam.currentUser() || this.saving() || this.refreshing) return;
+    this.refreshing=true;
     const version = ++this.version;
     try {
       const data = await firstValueFrom(this.http.get<OperationsDatabase>(this.endpoint));
       if (version === this.version) {
         this.data.set(data);
+        this.lastSync.set(new Date().toLocaleTimeString());
         this.error.set('');
       }
     } catch {
       if (version === this.version)
         this.error.set('No se pudo consultar el servidor. Inténtalo nuevamente en unos momentos.');
     } finally {
+      this.refreshing=false;
       if (version === this.version) this.loading.set(false);
     }
   }
@@ -79,6 +86,7 @@ export class OperationsApiService {
       );
       if (version === this.version) {
         this.data.set(response.data);
+        this.lastSync.set(new Date().toLocaleTimeString());
         this.error.set('');
       }
       return response.result;

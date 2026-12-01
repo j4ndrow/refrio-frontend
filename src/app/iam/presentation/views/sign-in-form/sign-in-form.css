@@ -320,3 +320,11 @@
     min-width: 100%;
   }
 }
+
+.auth-page{height:100dvh;min-height:0;overflow:auto;background:#f2f7fb}
+.auth-panel-left{background:radial-gradient(circle at 20% 10%,#20699a 0,transparent 40%),linear-gradient(145deg,#102b42,#135b91);padding:clamp(24px,5vw,64px);min-height:100%}
+.brand-name{letter-spacing:-.05em}.brand-logo img{width:82px;height:82px}
+.auth-panel-right{width:min(52%,580px);min-width:440px;padding:clamp(24px,5vw,56px);overflow-y:auto}
+.input-wrapper input{min-height:46px;border-radius:11px}
+.btn-primary{height:46px;border-radius:11px}
+@media(max-width:768px){.auth-page{height:100dvh}.auth-panel-right{min-width:0;width:100%;padding:24px;align-items:center;justify-content:flex-start}.auth-panel-left{display:none}.input-wrapper input{font-size:16px}}

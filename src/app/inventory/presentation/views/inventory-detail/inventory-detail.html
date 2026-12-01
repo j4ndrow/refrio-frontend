@@ -27,6 +27,7 @@
         <span>{{ 'OPERATIONS.LATEST_TEMPERATURE' | translate }}</span><strong>{{ p.temp }}</strong>
       </div>
     </div>
+    <section class="flow-card"><div class="flow-header"><h2>{{'POLISH.POLICY'|translate}}</h2>@if(canConfigurePolicy()&&!editingPolicy()){<button class="btn-secondary" (click)="openPolicy()">{{'POLISH.POLICY_EDIT'|translate}}</button>}</div><p class="flow-hint">{{'POLISH.POLICY_HINT'|translate}}</p>@if(p.thermalPolicy;as rule){<p><strong>{{rule.min}} – {{rule.max}} °C · {{rule.exposureMinutes}} min</strong></p>}@else{<p>{{'POLISH.DEFAULT_POLICY'|translate}}</p>}@if(canConfigurePolicy()&&editingPolicy()){<div class="flow-grid"><label class="flow-field">{{'POLISH.MIN'|translate}}<input type="number" [(ngModel)]="policyForm.min"></label><label class="flow-field">{{'POLISH.MAX'|translate}}<input type="number" [(ngModel)]="policyForm.max"></label><label class="flow-field">{{'POLISH.MINUTES'|translate}}<input type="number" min="1" max="1440" [(ngModel)]="policyForm.exposureMinutes"></label></div><div class="flow-actions"><button class="btn-primary" [disabled]="ops.database.saving()" (click)="savePolicy()">{{'POLISH.POLICY_SAVE'|translate}}</button><button class="btn-secondary" (click)="editingPolicy.set(false)">{{'OPERATIONS.CANCEL'|translate}}</button></div>}</section>
     <section class="flow-card">
       <h2>{{ 'OPERATIONS.BATCHES_ORDERED_BY_EXPIRATION' | translate }}</h2>
       <p class="flow-hint">{{ 'OPERATIONS.ONLY_ELIGIBLE_BATCHES_ARE_INCLUDED_IN_FEFO_PICKING' | translate }}</p>

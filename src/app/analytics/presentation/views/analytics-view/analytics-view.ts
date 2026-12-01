@@ -22,6 +22,13 @@ const statusColors: Record<ShipmentStatus, string> = {
 })
 export class AnalyticsViewComponent {
   ops = inject(OperationsStore);
+  damageReports=computed(()=>this.ops.database.data()['alerts'].filter(a=>a.ruleId==='SHIPMENT_DAMAGE'));
+  missingUnits=computed(()=>this.ops.shipments().filter(s=>['Delivered','Rejected'].includes(s.status)&&s.receipt).reduce((sum,s)=>sum+Math.max(0,(s.allocations??[]).reduce((n,a)=>n+a.quantity,0)-(s.receipt?.quantities??[]).reduce((n,a)=>n+a.quantity,0)),0));
+  exportCsv(kind:'losses'|'events'|'shipments'){
+    const d=this.ops.database.data();const rows:unknown[][]=kind==='losses'?[['id','lote','producto','unidades','causa','fecha'],...this.ops.losses().map(l=>[l.id,l.batchId,l.productId,l.quantity,l.cause,l.at])]:kind==='events'?[['id','evento','elemento','responsable','fecha','resultado','detalle'],...d.events.map(e=>[e.id,e.name,e.aggregateId,e.actor,e.occurredAt,e.outcome,e.description])]:[['id','producto','estado','ruta','operario','llegada','unidades_enviadas','unidades_recibidas'],...this.ops.shipments().map(s=>[s.id,s.product,s.status,s.route,s.trackingOperatorName??'',s.eta,(s.allocations??[]).reduce((n,a)=>n+a.quantity,0),s.receipt?(s.receipt.quantities??[]).reduce((n,a)=>n+a.quantity,0):''])];
+    const escape=(v:unknown)=>{let s=String(v??'');if(/^[\\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const csv='\\uFEFF'+rows.map(r=>r.map(escape).join(',')).join('\\r\\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='refrio-'+kind+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   readonly incidents = computed(() => this.ops.database.data().incidents);
   readonly riskCount = computed(() => this.incidents().filter(i => i.status !== 'RESOLVED').length);
   readonly resolvedCount = computed(() => this.incidents().filter(i => i.status === 'RESOLVED').length);

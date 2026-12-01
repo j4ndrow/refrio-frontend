@@ -759,3 +759,74 @@ button:disabled {
   background: var(--color-gray-50);
 }
 .flow-page p,.flow-chips a { overflow-wrap:anywhere; }
+
+/* Refrio UI refresh — shared tokens and operational surfaces */
+:root{
+ --color-primary:#1265b3;--color-primary-light:#2887d3;--color-primary-dark:#104f89;--color-primary-50:#eef7ff;--color-primary-100:#dceefe;
+ --color-gray-50:#f3f7fb;--color-gray-100:#eaf0f6;--color-gray-200:#dce5ef;--color-gray-300:#c1cedd;--color-gray-500:#52657a;--color-gray-600:#455970;--color-gray-700:#30465b;--color-gray-800:#20394f;--color-gray-900:#102b42;
+ --color-success:#08754f;--color-warning:#a35a0a;--color-danger:#b42334;
+ --sidebar-width:248px;--sidebar-bg:#102b42;--sidebar-text:#c7d9e8;--sidebar-active-bg:#17629e;
+ --radius:10px;--radius-md:14px;--radius-lg:20px;--shadow-sm:0 2px 8px #102b4209;--shadow-md:0 6px 20px #102b4210;--shadow-lg:0 18px 50px #102b4226;
+}
+body{line-height:1.6;letter-spacing:-.006em}
+button,input,select,textarea{font-family:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea):focus-visible{outline:3px solid #267fc4;outline-offset:3px}
+button:not(:disabled){cursor:pointer}
+.flow-page,.page-view,.events-view{max-width:1440px;width:100%;margin-inline:auto}
+.flow-page,.page-view{gap:22px}
+.flow-page h1,.page-content h1.page-title,.page-content .events-view h1{font-size:clamp(24px,2.7vw,34px);font-weight:760;letter-spacing:-.035em;line-height:1.2}
+.flow-page h2,.card-title,.flow-dialog h2{font-size:18px;font-weight:700;letter-spacing:-.015em}
+.flow-page>header,.page-view>.page-header{margin-bottom:3px;align-items:center;gap:18px}
+.flow-card,.card{border:1px solid var(--color-gray-200);border-radius:16px;box-shadow:var(--shadow-sm);background:#fff}
+.flow-card{padding:22px}
+.flow-metrics{gap:16px}
+.flow-metrics>.flow-card{border-top:3px solid #b8d9ee;position:relative}
+.flow-metrics>.flow-card:nth-child(2){border-top-color:#91cdb8}
+.flow-metrics>.flow-card:nth-child(3){border-top-color:#e6c38d}
+.flow-metrics strong{font-variant-numeric:tabular-nums;line-height:1.2}
+.flow-metrics span{font-weight:600;color:var(--color-gray-600)}
+a.flow-card:hover{border-color:#79b5df;box-shadow:var(--shadow-md);text-decoration:none}
+.flow-page .btn-primary,.flow-dialog .btn-primary,.btn-primary,.btn-submit{background:var(--color-primary);color:#fff;border:1px solid transparent;border-radius:10px;min-height:42px;font-weight:650}
+.flow-page a.btn-primary,.flow-dialog a.btn-primary{color:#fff;text-decoration:none}
+.btn-primary:hover:not(:disabled),.btn-submit:hover:not(:disabled){background:var(--color-primary-dark)}
+.btn-secondary,.btn-cancel,.flow-page .btn-secondary,.flow-dialog .btn-secondary{background:#fff;color:var(--color-gray-700);border:1px solid var(--color-gray-300);border-radius:10px;min-height:40px;font-weight:600}
+.btn-secondary:hover:not(:disabled),.btn-cancel:hover:not(:disabled){background:var(--color-primary-50);border-color:#91b7d4}
+.flow-field{font-size:13px;gap:8px;color:var(--color-gray-700)}
+.flow-field input,.flow-field select,.flow-field textarea,.form-control,.flow-actions input,.flow-actions select,.flow-header select{min-height:42px;border:1px solid var(--color-gray-300);border-radius:10px;background:#fff;color:var(--color-gray-900);padding:10px 12px}
+.flow-field input:focus,.flow-field select:focus,.flow-field textarea:focus,.form-control:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-100);outline:none}
+.flow-table-wrap,.table-wrapper{border-radius:10px;overflow-x:auto;scrollbar-width:thin}
+.flow-table,.data-table{font-variant-numeric:tabular-nums}
+.flow-table th,.data-table th{background:#f4f8fb;color:var(--color-gray-600);font-weight:700;letter-spacing:.025em}
+.flow-table th,.flow-table td{padding:13px 12px;vertical-align:middle}
+.flow-table th:first-child,.flow-table td:first-child{padding-left:12px}
+.flow-table tbody tr:hover,.data-table tbody tr:hover{background:#f5faff}
+.flow-table a,.data-table a{overflow-wrap:anywhere}
+.flow-chip,.flow-chips a{background:var(--color-primary-50);border-color:#d0e3f4;color:var(--color-primary-dark);border-radius:10px}
+.flow-picking{border-bottom-color:var(--color-gray-200)}
+.flow-empty{background:#f7fafd;border-radius:12px;font-size:14px;line-height:1.6}
+.flow-dialog,.modal-content{border-radius:18px;box-shadow:var(--shadow-lg)}
+.flow-steps li{border-radius:6px 6px 0 0;background:#f8fafc}
+.flow-steps li.current{background:var(--color-primary-50)}
+.badge{letter-spacing:0;text-transform:none;padding:4px 9px;line-height:1.4;font-size:12px;white-space:normal}
+.flow-success,.flow-error,.flow-notice{border-radius:12px;font-weight:500}
+.escalated-label{display:block;color:#9f2634;font-weight:700;margin-top:5px}
+.flow-metrics .flow-card .flow-hint{font-size:12px}
+@media(max-width:760px){
+ .flow-page,.page-view{gap:16px}.flow-card,.card{padding:16px;border-radius:13px}
+ .flow-page>header,.page-view>.page-header{align-items:flex-start;flex-wrap:wrap}
+ .flow-page>header .btn-primary,.page-header .btn-primary{width:auto;max-width:100%}
+ .flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .flow-metrics>.flow-card:last-child:nth-child(odd){grid-column:1/-1}
+ .flow-metrics strong{font-size:24px}.flow-metrics span{font-size:12px}
+ .flow-table{min-width:520px}.flow-table th,.flow-table td{padding:11px 10px}
+ .flow-actions{gap:8px}.flow-actions input,.flow-actions select{max-width:100%;min-width:0}
+ .flow-dialog,.modal-content{max-width:calc(100vw - 24px);max-height:88dvh}
+ .flow-footer{flex-wrap:wrap}.flow-footer button{flex:1;min-width:100px}
+ .flow-summary{grid-template-columns:minmax(80px,1fr) 1.4fr}
+ .flow-field input,.flow-field select,.flow-field textarea,.form-control{font-size:16px}
+}
+@media(max-width:360px){.flow-metrics{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+
+.dashboard-guide{display:flex;align-items:center;gap:16px;background:#f9fcff;border-color:#c9e0ef}.dashboard-guide h2{margin-bottom:4px}.guide-icon{display:grid;place-items:center;min-width:46px;height:46px;background:#e1f0fa;color:var(--color-primary-dark);border-radius:12px;font-size:26px}

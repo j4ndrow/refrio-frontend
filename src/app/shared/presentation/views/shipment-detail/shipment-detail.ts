@@ -1,5 +1,5 @@
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, untracked, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -61,6 +61,10 @@ export class ShipmentDetailComponent {
   readonly canChangeEta = computed(() => this.canEditLocation() && ['Preparing','In Transit','Delayed'].includes(this.shipment()?.status ?? ''));
   readonly shipmentReadings = computed(() => this.ops.database.data().telemetry.filter(t => t.shipmentId === this.id).slice(-12).reverse());
   etaInput='';etaReason='';operatorUsername='';
+  operatorAccounts=signal<{id:string;username:string}[]>([]);
+  operatorLoading=signal(false);operatorError=signal(false);
+  private operatorEffect=effect(()=>{if(this.isSupervisor())untracked(()=>this.loadOperators());});
+  loadOperators(){if(this.operatorLoading())return;this.operatorLoading.set(true);this.operatorError.set(false);this.http.get<{id:string;username:string}[]>(`${environment.serverBasePath}/operator-accounts`).pipe(finalize(()=>this.operatorLoading.set(false))).subscribe({next:rows=>this.operatorAccounts.set(rows),error:()=>this.operatorError.set(true)});}
   cancelReason='';damageReason='';
   cancelShipment(){this.run(async()=>{await this.ops.database.execute<void>('cancelShipment',[this.id,this.cancelReason]);this.cancelReason='';this.success.set('FINAL.CANCEL_DONE');});}
   reportDamage(){this.run(async()=>{await this.ops.database.execute<void>('reportShipmentDamage',[this.id,this.damageReason]);this.damageReason='';this.success.set('FINAL.DAMAGE_DONE');});}

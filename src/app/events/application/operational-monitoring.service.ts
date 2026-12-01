@@ -9,6 +9,7 @@ export class OperationalMonitoringService {
   readonly lastEvaluationAt = computed(() => this.database.data().events.at(-1)?.occurredAt ?? null);
   readonly alerts = computed<OperationalAlert[]>(() => {
     const data = this.database.data();
+    const statuses=new Map(data.incidents.map(i=>[i.id,i.status]));
     return (data['alerts'] || []).map((raw: Partial<OperationalAlert>) => ({
       ...raw,
       id: raw.id ?? '',
@@ -16,7 +17,7 @@ export class OperationalMonitoringService {
       time: raw.time ?? '',
       location: raw.location ?? '',
       severity: raw.severity ?? 'Medium',
-      status: data.incidents.find(i => i.id === raw.id)?.status ?? raw.status ?? 'OPEN',
+      status: statuses.get(raw.id??'') ?? raw.status ?? 'OPEN',
       message: raw.message ?? (raw.type + ' · ' + raw.location),
       recommendedAction: raw.recommendedAction ?? 'Revisa la condición y documenta la decisión.',
       generatedAt: raw.generatedAt ?? '',
@@ -24,7 +25,7 @@ export class OperationalMonitoringService {
       automatic: raw.automatic ?? false,
     })).sort((a: OperationalAlert,b: OperationalAlert) =>
       Number(a.status === 'RESOLVED') - Number(b.status === 'RESOLVED') ||
-      Number(b.severity === 'Critical') - Number(a.severity === 'Critical'));
+      Number(!!b.escalated)-Number(!!a.escalated)||Number(b.severity === 'Critical') - Number(a.severity === 'Critical'));
   });
   readonly events = computed(() => [...this.database.data().events].sort((a,b) => b.occurredAt.localeCompare(a.occurredAt)));
   readonly activeAlerts = computed(() => this.alerts().filter(a => !['RESOLVED','ACKNOWLEDGED'].includes(a.status)));

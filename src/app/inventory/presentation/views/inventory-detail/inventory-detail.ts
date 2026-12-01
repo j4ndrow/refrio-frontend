@@ -44,6 +44,11 @@ export class InventoryDetailComponent {
   error = signal('');
   success = signal('');
   temperature: number | null = null;
+  canConfigurePolicy=computed(()=>this.iam.currentUser()?.role==='Supervisor');
+  editingPolicy=signal(false);
+  policyForm={min:0,max:8,exposureMinutes:5};
+  openPolicy(){const p=this.product()?.thermalPolicy;this.policyForm=p?{...p}:{min:0,max:8,exposureMinutes:5};this.editingPolicy.set(true);}
+  async savePolicy(){this.error.set('');this.success.set('');const {min,max,exposureMinutes}=this.policyForm;if(!Number.isFinite(min)||!Number.isFinite(max)||min< -100||max>100||min>=max||!Number.isInteger(exposureMinutes)||exposureMinutes<1||exposureMinutes>1440){this.error.set('POLISH.POLICY_INVALID');return;}try{await this.ops.database.execute<void>('setThermalPolicy',[this.id,min,max,exposureMinutes]);this.editingPolicy.set(false);this.success.set('POLISH.POLICY_SAVED');}catch(e){this.error.set((e as Error).message);}}
   simulationMode = computed(() => (this.ops.database.data()['temperature-simulations'] || []).find(s => s.id === this.id)?.mode ?? 'off');
   async setSimulation(mode: 'normal' | 'risk' | 'off') {
     this.error.set(''); this.success.set('');
