@@ -24,39 +24,40 @@
       </div>
 
       @if (iamStore.error()) {
-        <div class="alert-error">
+        <div class="alert-error" role="alert">
           <span class="material-symbols-outlined">error</span>
           {{ iamStore.error() | translate }}
         </div>
       }
 
-      <form (ngSubmit)="onSubmit()" class="auth-form">
+      <form (ngSubmit)="onSubmit()" class="auth-form" novalidate>
         <div class="form-row">
           <div class="form-group">
             <label for="signup-firstname">{{ 'AUTH.FIRST_NAME' | translate }}</label>
-            <input id="signup-firstname" type="text" [(ngModel)]="firstName" name="firstName" placeholder="" required />
+            <input id="signup-firstname" type="text" [(ngModel)]="firstName" name="firstName" placeholder="" (blur)="touch('firstName')" (ngModelChange)="edit('firstName')" [attr.aria-invalid]="!!fieldError('firstName')" aria-describedby="signup-firstname-error" required />
+            @if (fieldError('firstName')) { <p id="signup-firstname-error" class="field-error" role="alert">{{ fieldError('firstName') | translate }}</p> }
           </div>
           <div class="form-group">
             <label for="signup-lastname">{{ 'AUTH.LAST_NAME' | translate }}</label>
-            <input id="signup-lastname" type="text" [(ngModel)]="lastName" name="lastName" placeholder="" required />
+            <input id="signup-lastname" type="text" [(ngModel)]="lastName" name="lastName" placeholder="" (blur)="touch('lastName')" (ngModelChange)="edit('lastName')" [attr.aria-invalid]="!!fieldError('lastName')" aria-describedby="signup-lastname-error" required />
+            @if (fieldError('lastName')) { <p id="signup-lastname-error" class="field-error" role="alert">{{ fieldError('lastName') | translate }}</p> }
           </div>
         </div>
 
         <div class="form-group">
           <label for="signup-username">{{ 'AUTH.USERNAME' | translate }}</label>
           <input id="signup-username" type="text" [(ngModel)]="username" name="username"
-            autocomplete="username" maxlength="40" aria-describedby="signup-username-feedback"
-            [attr.aria-invalid]="username().length > 0 && !usernameValid()"
-            (input)="iamStore.error.set(null)" required />
-          <p id="signup-username-feedback" class="role-hint"
-            [class.password-feedback--invalid]="username().length > 0 && !usernameValid()">
+            autocomplete="username" (blur)="touch('username')" (ngModelChange)="edit('username')" [attr.aria-invalid]="!!fieldError('username')" aria-describedby="signup-username-error" required />
+            @if (fieldError('username')) { <p id="signup-username-error" class="field-error" role="alert">{{ fieldError('username') | translate }}</p> }
+          <p id="signup-username-feedback" class="role-hint">
             {{ 'AUTH.USERNAME_HINT' | translate }}
           </p>
         </div>
 
         <div class="form-group">
           <label for="signup-email">{{ 'AUTH.EMAIL' | translate }}</label>
-          <input id="signup-email" type="email" [(ngModel)]="email" name="email" placeholder="" required />
+          <input id="signup-email" type="email" [(ngModel)]="email" name="email" placeholder="" (blur)="touch('email')" (ngModelChange)="edit('email')" [attr.aria-invalid]="!!fieldError('email')" aria-describedby="signup-email-error" required />
+            @if (fieldError('email')) { <p id="signup-email-error" class="field-error" role="alert">{{ fieldError('email') | translate }}</p> }
         </div>
 
         <div class="form-group">
@@ -68,9 +69,9 @@
               [(ngModel)]="password"
               name="password"
               [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
-              (input)="iamStore.error.set(null)"
-              [attr.aria-invalid]="password().length > 0 && password().length < 8"
-              aria-describedby="signup-password-feedback"
+              (blur)="touch('password')" (ngModelChange)="edit('password')"
+              [attr.aria-invalid]="!!fieldError('password') || (password().length > 0 && (!passwordMin() || !passwordMax()))"
+              aria-describedby="signup-password-feedback signup-password-error" autocomplete="new-password"
               minlength="8"
               required
             />
@@ -78,32 +79,26 @@
               <span class="material-symbols-outlined">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
             </button>
           </div>
-          <p
-            id="signup-password-feedback"
-            class="password-feedback"
-            [class.password-feedback--invalid]="password().length > 0 && password().length < 8"
-            [class.password-feedback--valid]="password().length >= 8"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            @if (password().length === 0) {
-              {{ 'AUTH.PASSWORD_GUIDANCE' | translate }}
-            } @else if (password().length < 8) {
-              {{ 'AUTH.PASSWORD_TOO_SHORT' | translate }}
-            } @else {
-              {{ 'AUTH.PASSWORD_ACCEPTED' | translate }}
+          <div id="signup-password-feedback" class="password-feedback" aria-live="polite">
+            @if (password().length || submitted()) {
+              <p [class.password-feedback--valid]="passwordMin() && passwordMax()" [class.password-feedback--invalid]="!passwordMin() || !passwordMax()">{{ (passwordMin() && passwordMax() ? 'AUTH.REG_PASSWORD_OK' : 'AUTH.REG_PASSWORD_NOT_OK') | translate }}</p>
             }
-          </p>
+            <p [class.password-feedback--valid]="passwordMin()" [class.password-feedback--invalid]="(password().length > 0 || submitted()) && !passwordMin()">{{ passwordMin() ? '✓' : '○' }} {{ 'AUTH.REG_PASSWORD_MIN' | translate }}</p>
+            <p [class.password-feedback--valid]="password().length > 0 && passwordMax()" [class.password-feedback--invalid]="!passwordMax()">{{ password().length > 0 && passwordMax() ? '✓' : '○' }} {{ 'AUTH.REG_PASSWORD_MAX' | translate }}</p>
+          </div>
+          
+            @if (fieldError('password')) { <p id="signup-password-error" class="field-error" role="alert">{{ fieldError('password') | translate }}</p> }
         </div>
 
         <div class="form-group">
           <label for="signup-role">{{ 'AUTH.ROLE' | translate }}</label>
           <select id="signup-role" [(ngModel)]="role" name="role"
-            (ngModelChange)="iamStore.error.set(null)">
+            (blur)="touch('role')" (ngModelChange)="edit('role')" [attr.aria-invalid]="!!fieldError('role')" aria-describedby="signup-role-error">
             @for (r of roles; track r) {
               <option [value]="r">{{ r }}</option>
             }
           </select>
+            @if (fieldError('role')) { <p id="signup-role-error" class="field-error" role="alert">{{ fieldError('role') | translate }}</p> }
           <p class="role-hint">
             @if (role() === 'Operario') {
               {{ 'AUTH.ROLE_OPERATOR_HINT' | translate }}
@@ -115,12 +110,13 @@
 
 
         <div class="form-group">
-          <label for="signup-sede">{{ 'AUTH.SEDE' | translate }}</label>
-          <input id="signup-sede" type="text" [(ngModel)]="sede" name="sede" placeholder="" required />
+          <label for="signup-sede">{{ 'AUTH.REG_SEDE_OPTIONAL' | translate }}</label>
+          <input id="signup-sede" type="text" [(ngModel)]="sede" name="sede" placeholder="" (blur)="touch('sede')" (ngModelChange)="edit('sede')" [attr.aria-invalid]="!!fieldError('sede')" aria-describedby="signup-sede-error" />
+            @if (fieldError('sede')) { <p id="signup-sede-error" class="field-error" role="alert">{{ fieldError('sede') | translate }}</p> }
         </div>
 
         <button type="submit" class="btn-primary" id="btn-sign-up"
-          [disabled]="iamStore.isLoading() || !usernameValid() || password().length < 8">
+          [disabled]="iamStore.isLoading()">
           @if (iamStore.isLoading()) {
             <span class="spinner"></span> {{ 'AUTH.SIGNUP_LOADING' | translate }}
           } @else {

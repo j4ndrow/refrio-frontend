@@ -18,6 +18,7 @@ export class IamStore {
   isAuthenticated = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   error = signal<string | null>(null);
+  registrationErrors = signal<Record<string, string>>({});
 
   constructor(
     private iamService: IamService,
@@ -62,6 +63,7 @@ export class IamStore {
   }
 
   signUp(command: SignUpCommand): void {
+    this.registrationErrors.set({});
     this.isLoading.set(true);
     this.error.set(null);
     const request = new SignUpRequest(
@@ -80,9 +82,14 @@ export class IamStore {
       },
       error: (err) => {
         const response = err.error;
-        const detail = ['DOMAIN_VALIDATION', 'REQUEST_VALIDATION'].includes(response?.code)
-          ? response?.detail : null;
-        this.error.set(detail || response?.message || 'Registration failed');
+        if (response?.code === 'REGISTRATION_VALIDATION' && response.fieldErrors) {
+          this.registrationErrors.set(response.fieldErrors);
+          this.error.set('AUTH.REG_REVIEW');
+        } else if (err.status === 0 || err.status === 503) {
+          this.error.set('AUTH.REG_CONNECTION');
+        } else {
+          this.error.set('AUTH.REG_FAILED');
+        }
         this.isLoading.set(false);
       },
     });
