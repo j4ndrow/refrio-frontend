@@ -22,6 +22,7 @@ export const routes: Routes = [
       import('./iam/presentation/views/forgot-password-form/forgot-password-form').then(m => m.ForgotPasswordFormComponent),
   },
 
+  { path: 'reset-password', loadComponent: () => import('./iam/presentation/views/reset-password-form/reset-password-form').then(m => m.ResetPasswordFormComponent) },
   // Protected routes — inside Layout
   {
     path: '',

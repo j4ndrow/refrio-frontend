@@ -138,6 +138,34 @@
         }
       </div>
     </section>
+    @if(canSimulate() || s.lastTemperatureAt){
+      <section class="flow-card"><h2>{{'WORKFLOW.SHIPMENT_SIM'|translate}}</h2><p>{{'WORKFLOW.SHIPMENT_HINT'|translate}}</p>
+        <p>{{s.temperature}} · {{s.lastTemperatureAt | date:'dd/MM HH:mm'}}</p>
+        @if(canSimulate()){
+          <div class="flow-actions">
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('normal')">{{'MONITORING.NORMAL'|translate}}</button>
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('risk')">{{'MONITORING.RISK'|translate}}</button>
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('offline')">{{'WORKFLOW.OFFLINE'|translate}}</button>
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('off')">{{'MONITORING.STOP'|translate}}</button>
+          </div>
+        }
+        @if(s.simulationMode==='offline'){<p class="flow-error">{{'WORKFLOW.OFFLINE_HINT'|translate}}</p>}
+        @for(r of shipmentReadings();track r.id){<p>{{r.batchId}} · {{r.value}} °C · {{r.at|date:'dd/MM HH:mm'}}</p>}
+      </section>
+    }
+    @if(canChangeEta()){
+      <section class="flow-card"><h2>{{'WORKFLOW.ETA'|translate}}</h2>
+        <label class="flow-field">{{'WORKFLOW.ETA'|translate}}<input type="datetime-local" [(ngModel)]="etaInput"></label>
+        <label class="flow-field">{{'WORKFLOW.REASON'|translate}}<textarea [(ngModel)]="etaReason"></textarea></label>
+        <button class="btn-primary" [disabled]="ops.database.saving()||!etaInput||!etaReason.trim()" (click)="updateEta()">{{'WORKFLOW.SAVE_ETA'|translate}}</button>
+      </section>
+    }
+    @if(isSupervisor() && ['Preparing','In Transit','Delayed','Awaiting Receipt'].includes(s.status)){
+      <section class="flow-card"><h2>{{'WORKFLOW.ASSIGN'|translate}}</h2><p>{{s.trackingOperatorName || s.trackingOperatorId || '—'}}</p>
+        <label class="flow-field">{{'WORKFLOW.OPERATOR'|translate}}<input [(ngModel)]="operatorUsername"></label>
+        <button class="btn-primary" [disabled]="ops.database.saving()||!operatorUsername.trim()" (click)="assignOperator()">{{'WORKFLOW.SAVE_ASSIGN'|translate}}</button>
+      </section>
+    }
     <div class="flow-grid">
       <section class="flow-card">
         <h2>{{ 'OPERATIONS.CARGO_AND_BATCHES' | translate }}</h2>

@@ -13,7 +13,7 @@
 
   <div class="demo-notice">
     <span class="material-symbols-outlined" aria-hidden="true">info</span>
-    <span>{{ 'PLANS.DEMO_NOTICE' | translate }}</span>
+    <span>{{ 'WORKFLOW.PLAN_NOTICE' | translate }}</span>
   </div>
 
   @if (error()) { <p class="feedback error" role="alert">{{ error() | translate }}</p> }
@@ -48,11 +48,10 @@
         </ul>
         @if (isCurrent(plan.id)) {
           <button type="button" disabled>{{ 'PLANS.CURRENT' | translate }}</button>
-        } @else if (plan.id === 'Basico') {
-          <button type="button" disabled>{{ 'PLANS.BASIC' | translate }}</button>
+
         } @else {
-          <button type="button" (click)="request(plan.id)" [disabled]="!!saving() || isPending(plan.id)">
-            {{ (isPending(plan.id) ? 'PLANS.REQUESTED' : 'PLANS.REQUEST') | translate }}
+          <button type="button" (click)="request(plan.id)" [disabled]="!!saving()">
+            {{ 'WORKFLOW.CHANGE_PLAN' | translate }}
           </button>
         }
       </article>

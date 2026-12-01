@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { OperationsStore } from '../../../../operations/application/operations.store';
+import { IamStore } from '../../../../iam/application/iam.store';
 import { eligible } from '../../../../operations/domain/operations.rules';
 @Component({
   selector: 'app-inventory-batch-detail',
@@ -13,6 +14,14 @@ import { eligible } from '../../../../operations/domain/operations.rules';
 })
 export class InventoryBatchDetailComponent {
   ops = inject(OperationsStore);
+  private iam = inject(IamStore);
+  canRelease = computed(() => this.iam.currentUser()?.role === 'Supervisor' && this.batch()?.status === 'Inmovilizado' && (this.batch()?.quantity ?? 0)>0);
+  releaseReason='';
+  async release(){
+    this.error.set('');this.success.set('');
+    if(!this.releaseReason.trim()){this.error.set('WORKFLOW.JUSTIFY');return;}
+    try{await this.ops.database.execute<void>('releaseBatch',[this.id,this.releaseReason]);this.releaseReason='';this.success.set('WORKFLOW.RELEASED');}catch(e){this.error.set((e as Error).message);}
+  }
   route = inject(ActivatedRoute);
   id = this.route.snapshot.paramMap.get('batchId') || '';
   productId = this.route.snapshot.paramMap.get('id') || '';

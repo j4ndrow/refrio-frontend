@@ -33,7 +33,7 @@ interface Plan {
 export class PlansComponent {
   readonly iam = inject(IamStore);
   private readonly http = inject(HttpClient);
-  private readonly endpoint = environment.serverBasePath + '/v1/iam/users/me/plan-requests';
+  private readonly endpoint = environment.serverBasePath + '/v1/iam/users/me/demo-plan';
   readonly billing = signal<Billing>('monthly');
   readonly requests = signal<PlanRequest[]>([]);
   readonly saving = signal<PlanCode | null>(null);
@@ -48,7 +48,7 @@ export class PlansComponent {
       features: ['PLANS.ENTERPRISE_1', 'PLANS.ENTERPRISE_2', 'PLANS.ENTERPRISE_3'] },
   ];
 
-  constructor() { this.loadRequests(); }
+
 
   isCurrent(plan: PlanCode): boolean {
     return (this.iam.currentUser()?.subscriptionPlan || 'Basico') === plan;
@@ -59,16 +59,16 @@ export class PlansComponent {
   }
 
   request(plan: PlanCode): void {
-    if (plan === 'Basico' || this.saving() || this.isPending(plan)) return;
+    if (this.isCurrent(plan) || this.saving()) return;
     this.error.set('');
     this.success.set('');
     this.saving.set(plan);
-    this.http.post<PlanRequest>(this.endpoint, { plan, billing: this.billing() })
+    this.http.post<{plan: PlanCode; mode: string}>(this.endpoint, { plan })
       .pipe(finalize(() => this.saving.set(null)))
       .subscribe({
         next: item => {
-          this.requests.update(items => [...items.filter(existing => existing.id !== item.id), item]);
-          this.success.set('PLANS.REQUEST_SUCCESS');
+          this.iam.loadCurrentUser();
+          this.success.set('WORKFLOW.PLAN_CHANGED');
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(error.error?.detail || 'PLANS.REQUEST_ERROR');

@@ -41,6 +41,12 @@
         {{ 'OPERATIONS.BATCHES_ON_HOLD_REMAIN_IN_PHYSICAL_STOCK_AND_ARE' | translate }}
       </p>
     </section>
+    @if(canRelease()){
+      <section class="flow-card"><h2>{{ 'WORKFLOW.RELEASE'|translate }}</h2><p>{{ 'WORKFLOW.RELEASE_HINT'|translate }}</p>
+        <label class="flow-field">{{'WORKFLOW.JUSTIFY'|translate}}<textarea [(ngModel)]="releaseReason"></textarea></label>
+        <button class="btn-primary" [disabled]="ops.database.saving()||!releaseReason.trim()" (click)="release()">{{'WORKFLOW.RELEASE_CONFIRM'|translate}}</button>
+      </section>
+    }
     <section class="flow-card">
       <h2>{{ 'OPERATIONS.RECORD_WASTE_WITH_A_REASON' | translate }}</h2>
       <p class="flow-hint">

@@ -56,6 +56,16 @@ export class ShipmentDetailComponent {
   id = this.route.snapshot.paramMap.get('id') || '';
   shipment = computed(() => this.ops.shipments().find((s) => s.id === this.id));
   readonly trackingError = signal('');
+  readonly isSupervisor = computed(() => this.iam.currentUser()?.role === 'Supervisor');
+  readonly canSimulate = computed(() => this.canEditLocation() && ['In Transit','Delayed','Awaiting Receipt'].includes(this.shipment()?.status ?? ''));
+  readonly canChangeEta = computed(() => this.canEditLocation() && ['Preparing','In Transit','Delayed'].includes(this.shipment()?.status ?? ''));
+  readonly shipmentReadings = computed(() => this.ops.database.data().telemetry.filter(t => t.shipmentId === this.id).slice(-12).reverse());
+  etaInput='';etaReason='';operatorUsername='';
+  setShipmentSimulation(mode:'normal'|'risk'|'offline'|'off'){
+    this.run(async()=>{await this.ops.database.execute<void>('setShipmentSimulation',[this.id,mode]);this.success.set(mode==='off'?'MONITORING.STOPPED':'MONITORING.STARTED');});
+  }
+  updateEta(){this.run(async()=>{await this.ops.database.execute<void>('updateShipmentEta',[this.id,this.etaInput,this.etaReason]);this.etaReason='';this.success.set('WORKFLOW.ETA_SAVED');});}
+  assignOperator(){this.run(async()=>{await this.ops.database.execute<void>('assignShipment',[this.id,this.operatorUsername]);this.operatorUsername='';this.success.set('WORKFLOW.ASSIGNED');});}
   readonly selectedLocation = signal<LocationCandidate | null>(null);
   readonly savingLocation = signal(false);
   readonly mapUnavailable = signal(false);

@@ -20,13 +20,14 @@ export class ForgotPasswordFormComponent {
   success=signal('');
   error=signal('');
   onSubmit():void {
-    if(!this.email.trim()||this.isSubmitting())return;
+    if(this.isSubmitting())return;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())){this.error.set('Ingresa un correo electrónico válido.');return;}
     this.isSubmitting.set(true);this.error.set('');this.success.set('');
     this.http.post<{message:string}>(`${environment.serverBasePath}/password-reset/request`,{email:this.email.trim()})
       .pipe(finalize(()=>this.isSubmitting.set(false)))
       .subscribe({next:r=>this.success.set(r.message),
         error:(e:HttpErrorResponse)=>this.error.set(e.status===503
-          ?'El servidor todavía no tiene correo SMTP configurado.'
+          ?'No podemos enviar el correo en este momento. Inténtalo más tarde.'
           :'No se pudo solicitar la recuperación. Inténtalo nuevamente.')});
   }
 }
