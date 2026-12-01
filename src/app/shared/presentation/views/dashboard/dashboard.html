@@ -10,6 +10,7 @@
       >{{ ops.role() === 'Supervisor' ? ('OPERATIONS.MANAGE_SHIPMENTS' | translate) : ('OPERATIONS.REVIEW_MY_ORDERS' | translate) }}</a
     >
   </header>
+  <section class="flow-card"><h2>{{'WORKFLOW.GUIDE_TITLE'|translate}}</h2><p>{{guideKey()|translate}}</p></section>
   <div class="flow-metrics">
     <a class="flow-card" routerLink="/inventory"
       ><span>{{ 'OPERATIONS.UNITS_IN_STOCK' | translate }}</span><strong>{{ ops.totalUnits() }}</strong
@@ -32,7 +33,7 @@
         >2. {{ ops.role() === 'Supervisor' ? ('OPERATIONS.PREPARE_AND_DISPATCH' | translate) : ('OPERATIONS.CONFIRM_RECEIPT' | translate) }} →</a
       ><a routerLink="/alerts">{{ 'OPERATIONS.3_HANDLE_INCIDENTS' | translate }}</a
       >
-      @if (ops.role() === 'Supervisor') {
+      @if (isSupervisor()) {
         <a routerLink="/events">{{ 'OPERATIONS.4_REVIEW_TRACEABILITY' | translate }}</a>
       }
     </div>

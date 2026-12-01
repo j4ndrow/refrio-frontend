@@ -41,6 +41,9 @@ export interface Shipment {
   vehicle: string;
   location?: { latitude: number; longitude: number; label: string; source: 'MANUAL'; updatedAt: string };
   trackingOperatorId?: string;
+  trackingOperatorName?: string;
+  simulationMode?: 'normal' | 'risk' | 'offline' | 'off';
+  lastTemperatureAt?: string;
   clientId?: string;
   clientName?: string;
   recipientId?: string;
@@ -79,6 +82,9 @@ export interface Loss {
 export interface Telemetry {
   id: string;
   productId: string;
+  shipmentId?: string;
+  batchId?: string;
+  source?: string;
   audience: Audience;
   value: number;
   at: string;

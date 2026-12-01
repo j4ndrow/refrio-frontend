@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OperationsStore } from '../../../../operations/application/operations.store';
 import { OperationalMonitoringService } from '../../../../events/application/operational-monitoring.service';
+import { IamStore } from '../../../../iam/application/iam.store';
 import { statusLabels } from '../../../../operations/domain/operations.rules';
 @Component({
   selector: 'app-dashboard',
@@ -13,6 +14,9 @@ import { statusLabels } from '../../../../operations/domain/operations.rules';
 })
 export class DashboardComponent {
   ops = inject(OperationsStore);
+  private iam=inject(IamStore);
+  guideKey=computed(()=>this.iam.currentUser()?.role==='Supervisor'?'WORKFLOW.GUIDE_SUP':this.iam.currentUser()?.role==='Operario'?'WORKFLOW.GUIDE_OP':'WORKFLOW.GUIDE_RET');
+  isSupervisor=computed(()=>this.iam.currentUser()?.role==='Supervisor');
   monitoring = inject(OperationalMonitoringService);
   labels = statusLabels;
   period = signal(7);
