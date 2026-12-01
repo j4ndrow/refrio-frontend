@@ -32,11 +32,21 @@ jobs:
       - name: Instalar dependencias
         run: npm install --legacy-peer-deps
 
+      - name: Ejecutar pruebas
+        run: npm test
+
       - name: Compilar Angular
         run: npx ng build refrio-frontend --configuration production --base-href /refrio-frontend/
 
       - name: Generar 404.html para rutas SPA
         run: cp ./dist/refrio-frontend/browser/index.html ./dist/refrio-frontend/browser/404.html
+
+      - name: Empaquetar frontend de producción
+        uses: actions/upload-artifact@v4
+        with:
+          name: refrio-frontend-dist
+          path: ./dist/refrio-frontend/browser/
+          if-no-files-found: error
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
