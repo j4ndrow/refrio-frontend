@@ -145,13 +145,26 @@
           <div class="flow-actions">
             <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('normal')">{{'MONITORING.NORMAL'|translate}}</button>
             <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('risk')">{{'MONITORING.RISK'|translate}}</button>
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('warming')">{{'FINAL.WARMING'|translate}}</button>
+            <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('cooling')">{{'FINAL.COOLING'|translate}}</button>
             <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('offline')">{{'WORKFLOW.OFFLINE'|translate}}</button>
             <button class="btn-secondary" [disabled]="ops.database.saving()" (click)="setShipmentSimulation('off')">{{'MONITORING.STOP'|translate}}</button>
           </div>
         }
-        @if(s.simulationMode==='offline'){<p class="flow-error">{{'WORKFLOW.OFFLINE_HINT'|translate}}</p>}
+        <p>{{'FINAL.EXPOSURE'|translate}}: <strong>{{(s.exposureSeconds??0)/60 | number:'1.1-1'}}</strong></p><p class="flow-hint">{{'FINAL.EXPOSURE_HINT'|translate}}</p>
+        @if(s.readingInterrupted || s.simulationMode==='offline'){<p class="flow-error">{{'WORKFLOW.OFFLINE_HINT'|translate}}</p>}
+        <h3>{{'FINAL.THERMAL_HISTORY'|translate}}</h3>
+        <select [ngModel]="selectedBatch()||s.allocations?.[0]?.batchId" (ngModelChange)="selectedBatch.set($event)" [attr.aria-label]="'FINAL.THERMAL_HISTORY'|translate">@for(a of s.allocations;track a.batchId){<option [value]="a.batchId">{{a.batchId}}</option>}</select>
+        @if(thermalSeries().length){<svg viewBox="0 0 344 170" width="100%" style="max-width:680px;display:block;margin:12px 0" role="img" [attr.aria-label]="'FINAL.THERMAL_HISTORY'|translate"><line x1="42" y1="144" x2="328" y2="144" stroke="#64748b"/><line x1="42" y1="24" x2="42" y2="144" stroke="#64748b"/><text x="2" y="28" font-size="10">{{thermalBounds().max}}°</text><text x="2" y="144" font-size="10">{{thermalBounds().min}}°</text><polyline [attr.points]="thermalPath()" fill="none" stroke="#2563eb" stroke-width="2"/>@for(r of thermalSeries();track r.id;let i=$index){<circle [attr.cx]="chartX(i)" [attr.cy]="chartY(r.value)" r="3" [attr.fill]="r.inRange===false?'#dc2626':'#16a34a'"><title>{{r.at|date:'dd/MM HH:mm:ss'}}: {{r.value}} °C</title></circle>}</svg>}@else{<p>{{'FINAL.NO_READINGS'|translate}}</p>}
         @for(r of shipmentReadings();track r.id){<p>{{r.batchId}} · {{r.value}} °C · {{r.at|date:'dd/MM HH:mm'}}</p>}
       </section>
+    }
+    @if(s.status==='Cancelled'){<section class="flow-card"><h2>{{'FINAL.CANCELLED'|translate}}</h2><p>{{s.cancellationReason}}</p></section>}
+    @if(isSupervisor() && s.status==='Preparing'){
+      <section class="flow-card"><h2>{{'FINAL.CANCEL_SHIPMENT'|translate}}</h2><p>{{'FINAL.CANCEL_HINT'|translate}}</p><label class="flow-field">{{'WORKFLOW.REASON'|translate}}<textarea [(ngModel)]="cancelReason" maxlength="1000"></textarea></label><button class="btn-secondary" [disabled]="!cancelReason.trim()||ops.database.saving()" (click)="cancelShipment()">{{'FINAL.CANCEL_CONFIRM'|translate}}</button></section>
+    }
+    @if(ops.role()==='Minorista' && ['Awaiting Receipt','Delivered'].includes(s.status)){
+      <section class="flow-card"><h2>{{'FINAL.DAMAGE'|translate}}</h2><p>{{'FINAL.DAMAGE_HINT'|translate}}</p><label class="flow-field">{{'WORKFLOW.REASON'|translate}}<textarea [(ngModel)]="damageReason" maxlength="1000"></textarea></label><button class="btn-primary" [disabled]="!damageReason.trim()||ops.database.saving()" (click)="reportDamage()">{{'FINAL.DAMAGE_SEND'|translate}}</button></section>
     }
     @if(canChangeEta()){
       <section class="flow-card"><h2>{{'WORKFLOW.ETA'|translate}}</h2>
@@ -219,7 +232,7 @@
     @if (s.status==='Delivered' && (isSupervisor() || ops.role()==='Minorista')) {
       <section class="flow-card"><h2>{{'WORKFLOW.CERT_TITLE'|translate}}</h2><p>{{'WORKFLOW.CERT_HINT'|translate}}</p>
         <div class="flow-actions"><button class="btn-secondary" [disabled]="certificateLoading()" (click)="loadCertificate()">{{'WORKFLOW.CERT_VIEW'|translate}}</button><button class="btn-primary" [disabled]="certificateLoading()" (click)="loadCertificate(true)">{{'WORKFLOW.CERT_GENERATE'|translate}}</button></div>
-        @if(certificate();as c){<p>{{c.productName}} · {{c.samples}} {{'WORKFLOW.CERT_READINGS'|translate}} · {{c.minTemp}}–{{c.maxTemp}} °C</p><p>{{(c.thermalOutcome==='DEVIATIONS_RECORDED'?'WORKFLOW.CERT_DEVIATIONS':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'WORKFLOW.CERT_NO_DEVIATIONS':'WORKFLOW.CERT_UNKNOWN')|translate}}</p><button class="btn-secondary" (click)="downloadCertificate()">{{'WORKFLOW.CERT_DOWNLOAD'|translate}}</button>}
+        @if(certificate();as c){<p>{{c.productName}} · {{c.samples}} {{'WORKFLOW.CERT_READINGS'|translate}} · {{c.minTemp}}–{{c.maxTemp}} °C</p><p>{{(c.thermalOutcome==='DEVIATIONS_RECORDED'?'WORKFLOW.CERT_DEVIATIONS':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'WORKFLOW.CERT_NO_DEVIATIONS':'WORKFLOW.CERT_UNKNOWN')|translate}}</p><button class="btn-secondary" (click)="downloadCertificate()">{{'WORKFLOW.CERT_DOWNLOAD'|translate}}</button><button class="btn-secondary" (click)="printCertificate()">{{'FINAL.PRINT'|translate}}</button>}
       </section>
     }
     @if (s.receipt; as receipt) {

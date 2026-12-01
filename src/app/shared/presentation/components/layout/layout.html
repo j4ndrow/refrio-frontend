@@ -70,6 +70,7 @@
           (input)="onSearch($event)"
           id="input-header-search"
         />
+        @if(searchQuery().trim()) {<div class="search-results">@for(item of searchResults();track item.route.join('/')){<a [routerLink]="item.route" (click)="searchQuery.set('')"><strong>{{item.label}}</strong><small>{{item.detail}}</small></a>}@empty{<p>{{'FINAL.SEARCH_EMPTY'|translate}}</p>}</div>}
       </div>
 
       <div class="header-actions">
@@ -102,7 +103,7 @@
                 top: 100%;
                 right: 0;
                 margin-top: 8px;
-                width: 320px;
+                width: min(320px, 80vw);
                 background: white;
                 border-radius: 8px;
                 box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -125,7 +126,7 @@
               @for (alert of notificationAlerts(); track alert.id) {
                 <a
                   [routerLink]="['/alerts', alert.id]"
-                  (click)="toggleNotification()"
+                  (click)="markRead(alert.id)"
                   style="
                     padding: 16px;
                     border-bottom: 1px solid var(--color-gray-100);
@@ -166,7 +167,7 @@
                       {{ alert.type | translate }} — {{ alert.location }}
                     </div>
                     <div style="color: #64748b; font-size: 11px">
-                      {{ alert.time }}
+                      {{ alert.time }} · {{(readIds().has(alert.id)?'FINAL.READ':'FINAL.UNREAD')|translate}}
                     </div>
                   </div>
                 </a>
@@ -239,6 +240,7 @@
       @if (database.loading()) {
         <p class="flow-notice">{{ 'OPERATIONS.LOADING_OPERATIONAL_DATA' | translate }}</p>
       }
+      @if(notificationError()){<p class="flow-error" role="alert">{{notificationError()|translate}}</p>}
       @if (database.error()) {
         <p class="flow-error" role="alert">{{ database.error() | translate }}</p>
       }

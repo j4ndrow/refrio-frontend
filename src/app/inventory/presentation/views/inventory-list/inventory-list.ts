@@ -15,6 +15,9 @@ export class InventoryListComponent {
   ops = inject(OperationsStore);
   router = inject(Router);
   search = signal('');
+  category=signal('ALL');
+  stockFilter=signal('ALL');
+  categories=computed(()=>[...new Set(this.ops.products().map(p=>p.category).filter(Boolean))].sort());
   modal = signal(false);
   error = signal('');
   editing = '';
@@ -22,7 +25,9 @@ export class InventoryListComponent {
   filtered = computed(() =>
     this.ops
       .products()
-      .filter((p) => p.name.toLowerCase().includes(this.search().toLowerCase())),
+      .filter(p=>[p.name,p.id,p.warehouse,p.category].some(v=>(v??'').toLowerCase().includes(this.search().trim().toLowerCase())))
+      .filter(p=>this.category()==='ALL'||p.category===this.category())
+      .filter(p=>this.stockFilter()==='ALL'||(this.stockFilter()==='LOW'?Number(p.stock)<=20:this.ops.batches().some(b=>b.productId===p.id&&/inmovilizado|hold|bloqueado/i.test(b.status)))),
   );
   expiring = computed(() =>
     this.ops
@@ -39,6 +44,12 @@ export class InventoryListComponent {
   }
   async save() {
     try {
+      this.error.set('');
+      if(!this.form.name.trim())throw new Error('FINAL.REQUIRED_NAME');
+      if(!this.form.category.trim())throw new Error('FINAL.REQUIRED_CATEGORY');
+      if(!this.form.warehouse.trim())throw new Error('FINAL.REQUIRED_WAREHOUSE');
+      const temp=Number(this.form.temp.replace(/°C|°/g,'').trim());
+      if(!this.form.temp.trim()||!Number.isFinite(temp)||temp< -100||temp>100)throw new Error('FINAL.TEMP_INVALID');
       const id = await this.ops.saveProduct(this.form, this.editing || undefined);
       this.modal.set(false);
       if (!this.editing) this.router.navigate(['/inventory', id], { queryParams: { intake: 1 } });

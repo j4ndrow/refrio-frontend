@@ -18,6 +18,7 @@
       <h2>{{ 'OPERATIONS.ALL_SHIPMENTS' | translate }}</h2>
       <label
         >{{ 'OPERATIONS.STATUS' | translate }}
+        <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="'LAYOUT.SEARCH'|translate" [attr.aria-label]="'LAYOUT.SEARCH'|translate" />
         <select
           [ngModel]="filter()"
           (ngModelChange)="filter.set($event)"
@@ -31,6 +32,7 @@
               'Awaiting Receipt',
               'Delivered',
               'Rejected',
+              'Cancelled',
               'Delayed',
             ];
             track entry
