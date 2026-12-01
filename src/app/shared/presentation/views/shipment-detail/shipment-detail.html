@@ -139,7 +139,7 @@
       </div>
     </section>
     @if(canSimulate() || s.lastTemperatureAt){
-      <section class="flow-card"><h2>{{'WORKFLOW.SHIPMENT_SIM'|translate}}</h2><p>{{'WORKFLOW.SHIPMENT_HINT'|translate}}</p>
+      <section class="flow-card"><h2>{{'WORKFLOW.SHIPMENT_SIM'|translate}}</h2><p>{{'WORKFLOW.SHIPMENT_HINT'|translate}} {{'POLISH.SIM_AUTO'|translate}}</p>
         <p>{{s.temperature}} · {{s.lastTemperatureAt | date:'dd/MM HH:mm'}}</p>
         @if(canSimulate()){
           <div class="flow-actions">
@@ -175,8 +175,8 @@
     }
     @if(isSupervisor() && ['Preparing','In Transit','Delayed','Awaiting Receipt'].includes(s.status)){
       <section class="flow-card"><h2>{{'WORKFLOW.ASSIGN'|translate}}</h2><p>{{s.trackingOperatorName || s.trackingOperatorId || '—'}}</p>
-        <label class="flow-field">{{'WORKFLOW.OPERATOR'|translate}}<input [(ngModel)]="operatorUsername"></label>
-        <button class="btn-primary" [disabled]="ops.database.saving()||!operatorUsername.trim()" (click)="assignOperator()">{{'WORKFLOW.SAVE_ASSIGN'|translate}}</button>
+        <label class="flow-field">{{'WORKFLOW.OPERATOR'|translate}}<select [(ngModel)]="operatorUsername" [disabled]="operatorLoading()||operatorError()"><option value="">{{'POLISH.OP_SELECT'|translate}}</option>@for(account of operatorAccounts();track account.id){<option [value]="account.username">{{account.username}}</option>}</select></label>
+        <button class="btn-primary" [disabled]="ops.database.saving()||!operatorUsername.trim()" (click)="assignOperator()">{{'WORKFLOW.SAVE_ASSIGN'|translate}}</button>@if(operatorError()){<p class="flow-error">{{'POLISH.OP_LOAD_ERROR'|translate}}</p>}@else if(!operatorLoading()&&!operatorAccounts().length){<p class="flow-empty">{{'POLISH.OP_EMPTY'|translate}}</p>}<button class="btn-secondary" (click)="loadOperators()" [disabled]="operatorLoading()">{{'POLISH.SYNC'|translate}}</button>
       </section>
     }
     <div class="flow-grid">

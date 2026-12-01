@@ -34,6 +34,8 @@ export interface OperationalAlert {
   automatic: boolean;
   readOnly?: boolean;
   riskActive?: boolean;
+  escalated?: boolean;
+  escalatedAt?: string;
 }
 
 export interface InventorySnapshot {

@@ -1,8 +1,8 @@
 <div class="flow-page">
-  <header>
+  <header class="flow-header"><div>
     <h1>{{ 'OPERATIONS.OPERATIONAL_RESULTS' | translate }}</h1>
     <p>{{ 'OPERATIONS.METRICS_CALCULATED_FROM_RECORDED_TRANSACTIONS' | translate }}</p>
-  </header>
+  </div><div class="flow-actions"><button class="btn-secondary" (click)="exportCsv('shipments')">{{'POLISH.EXPORT'|translate}} · {{'OPERATIONS.SHIPMENTS'|translate}}</button><button class="btn-secondary" (click)="exportCsv('events')">{{'POLISH.EXPORT'|translate}} · {{'POLISH.AUDIT'|translate}}</button></div></header>
   <div class="flow-metrics">
     <div class="flow-card">
       <span>{{ 'OPERATIONS.UNITS_RESERVED_FOR_SHIPMENT' | translate }}</span><strong>{{ sent() }}</strong>
@@ -73,7 +73,7 @@
     </section>
   </div>
   <section class="flow-card">
-    <h2>{{ 'OPERATIONS.REASONS_FOR_WASTE' | translate }}</h2>
+    <div class="flow-header"><h2>{{ 'OPERATIONS.REASONS_FOR_WASTE' | translate }}</h2><button class="btn-secondary" (click)="exportCsv('losses')">{{'POLISH.EXPORT'|translate}}</button></div><div class="flow-grid"><div class="flow-card"><span>{{'POLISH.MISSING_UNITS'|translate}}</span><h2>{{missingUnits()}}</h2><p class="flow-hint">{{'POLISH.MISSING_HINT'|translate}}</p></div><div class="flow-card"><span>{{'POLISH.DAMAGE_REPORTS'|translate}}</span><h2>{{damageReports().length}}</h2><a routerLink="/alerts">{{'OPERATIONS.REVIEW_ALERTS'|translate}}</a></div></div>
     @for (c of causes(); track c.cause) {
       <div class="flow-bar-label">
         <span>{{ c.cause }}</span

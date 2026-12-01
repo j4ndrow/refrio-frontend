@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, inject } from '@angular/core';
+import { Component, signal, OnInit, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
@@ -28,10 +28,6 @@ interface ClientRow extends Client {
           <p class="page-subtitle">{{ 'CLIENTS.SUBTITLE' | translate }}</p>
         </div>
         <div class="header-actions">
-          <button class="btn-secondary">
-            <span class="material-symbols-outlined">qr_code_scanner</span>
-            {{ 'SUPPLIERS.SCAN_CODE' | translate }}
-          </button>
           <button class="btn-primary" (click)="openAddClient()">
             <span class="material-symbols-outlined">add</span>
             {{ 'CLIENTS.ADD_CLIENT' | translate }}
@@ -41,7 +37,7 @@ interface ClientRow extends Client {
 
       <div class="card">
         <div class="card-header-flex">
-          <h2 class="card-title">{{ 'CLIENTS.ALL_CLIENTS' | translate }}</h2>
+          <h2 class="card-title">{{ 'CLIENTS.ALL_CLIENTS' | translate }}</h2><input class="form-control" type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="'POLISH.CLIENT_SEARCH'|translate" [attr.aria-label]="'POLISH.CLIENT_SEARCH'|translate">
         </div>
         <div class="table-wrapper">
           <table class="data-table">
@@ -68,7 +64,7 @@ interface ClientRow extends Client {
               </tr>
             </thead>
             <tbody>
-              @for (cli of clients(); track cli.id) {
+              @for (cli of filteredClients(); track cli.id) {
                 <tr>
                   <td class="fw-600">{{ cli.id }}</td>
                   <td>{{ cli.name }}</td>
@@ -85,7 +81,7 @@ interface ClientRow extends Client {
                     </button>
                   </td>
                 </tr>
-              }
+              } @empty {<tr><td colspan="8" class="flow-empty">{{'POLISH.CLIENT_EMPTY'|translate}}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -107,12 +103,12 @@ interface ClientRow extends Client {
               <p>{{ newClient.name }}</p>
             } @else {
             <div class="form-group">
-              <label>{{ 'OPERATIONS.CLIENT_CODE' | translate }}</label>
-              <input type="text" class="form-control" [(ngModel)]="newClient.id" placeholder="CLI-4056-4567">
+              <label>{{ 'POLISH.CLIENT_NAME' | translate }}</label>
+              <input class="form-control" [(ngModel)]="newClient.name" maxlength="120">
             </div>
             <div class="form-group">
-              <label>{{ 'OPERATIONS.DESCRIPTION' | translate }}</label>
-              <textarea class="form-control" [(ngModel)]="newClient.name" [placeholder]="'OPERATIONS.DESCRIPTION_2' | translate"></textarea>
+              <label>{{'POLISH.CLIENT_PROVINCE'|translate}}</label><input class="form-control" [(ngModel)]="newClient.province" maxlength="120">
+              <label>{{'POLISH.CLIENT_DISTRICT'|translate}}</label><input class="form-control" [(ngModel)]="newClient.district" maxlength="120">
             </div>
             }
             <label class="flow-field">
@@ -126,7 +122,7 @@ interface ClientRow extends Client {
             </label>
             <p class="flow-hint">{{ 'CLIENTS.RETAIL_ACCOUNT_HINT' | translate }}</p>
             @if (accountError()) {
-              <p class="flow-error" role="alert">{{ 'CLIENTS.ACCOUNTS_LOAD_ERROR' | translate }}</p>
+              <p class="flow-error" role="alert">{{ 'CLIENTS.ACCOUNTS_LOAD_ERROR' | translate }}</p><button class="btn-secondary" (click)="fetchAccounts()">{{'POLISH.RETRY'|translate}}</button>
             }
             @if (saveError()) {
               <p class="flow-error" role="alert">{{ saveError() | translate }}</p>
@@ -134,7 +130,7 @@ interface ClientRow extends Client {
           </div>
           <div class="modal-footer">
             <button class="btn-cancel" (click)="closeAddClient()">{{ 'OPERATIONS.CANCEL_2' | translate }}</button>
-            <button class="btn-submit" (click)="saveClient()" [disabled]="saving() || loadingAccounts() || accountError() || !newClient.id.trim()">
+            <button class="btn-submit" (click)="saveClient()" [disabled]="saving() || loadingAccounts() || accountError() || !newClient.name.trim()">
               {{ (editing() ? 'OPERATIONS.SAVE_CHANGES' : 'OPERATIONS.ADD_CLIENT') | translate }}
             </button>
           </div>
@@ -178,6 +174,7 @@ export class SuppliersComponent implements OnInit {
   isAddClientOpen = signal(false);
 
   clients = signal<ClientRow[]>([]);
+  search=signal('');filteredClients=computed(()=>this.clients().filter(c=>[c.id,c.name,c.district,this.accountName(c.recipientId??'')].some(v=>(v??'').toLowerCase().includes(this.search().trim().toLowerCase()))));
   accounts = signal<RetailAccount[]>([]);
   editing = signal(false);
   loadingAccounts = signal(false);
@@ -197,17 +194,17 @@ export class SuppliersComponent implements OnInit {
     });
   }
 
-  newClient = { id: '', name: '', recipientId: '' };
+  newClient = { id: '', name: '', recipientId: '', province:'',district:'' };
 
   openAddClient() {
     this.editing.set(false);
-    this.newClient = { id: '', name: '', recipientId: '' };
+    this.newClient = { id: '', name: '', recipientId: '', province:'',district:'' };
     this.openClientForm();
   }
 
   openRecipient(client: ClientRow) {
     this.editing.set(true);
-    this.newClient = { id: client.id, name: client.name, recipientId: client.recipientId ?? '' };
+    this.newClient = { id: client.id, name: client.name, recipientId: client.recipientId ?? '',province:client.province??'',district:client.district??'' };
     this.openClientForm();
   }
 
@@ -217,7 +214,7 @@ export class SuppliersComponent implements OnInit {
     this.fetchAccounts();
   }
 
-  private fetchAccounts() {
+  fetchAccounts() {
     if (this.loadingAccounts()) return;
     this.loadingAccounts.set(true);
     this.accountError.set(false);
@@ -249,11 +246,11 @@ export class SuppliersComponent implements OnInit {
     
     const newRecord = {
       id: this.newClient.id.trim(),
-      name: this.newClient.name || 'New Client',
+      name: this.newClient.name.trim(),
       type: 'Bodega',
       orders: 0,
-      province: 'Lima',
-      district: 'N/A',
+      province: this.newClient.province.trim(),
+      district: this.newClient.district.trim(),
       recipientId: this.newClient.recipientId,
     };
     
@@ -270,7 +267,7 @@ export class SuppliersComponent implements OnInit {
       },
       error: (err) => {
         this.saving.set(false);
-        this.saveError.set(err.error?.message || 'CLIENTS.SAVE_LINK_ERROR');
+        this.saveError.set(err.error?.detail || err.error?.message || 'CLIENTS.SAVE_LINK_ERROR');
       },
     });
   }

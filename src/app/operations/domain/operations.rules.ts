@@ -9,6 +9,7 @@ export interface Product {
   warehouse: string;
   status?: string;
   sourceProductId?: string;
+  thermalPolicy?: {min:number;max:number;exposureMinutes:number};
 }
 export interface Batch {
   id: string;
