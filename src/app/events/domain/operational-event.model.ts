@@ -32,6 +32,8 @@ export interface OperationalAlert {
   ruleId?: string;
   audience: AlertAudience;
   automatic: boolean;
+  readOnly?: boolean;
+  riskActive?: boolean;
 }
 
 export interface InventorySnapshot {

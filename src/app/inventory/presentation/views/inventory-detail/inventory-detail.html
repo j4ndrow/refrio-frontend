@@ -99,6 +99,19 @@
           <a routerLink="/alerts">{{ 'OPERATIONS.REVIEW_ALERTS' | translate }}</a>
         </div>
       </div>
+      @if (isSupplier()) {
+        <div class="flow-notice">
+          <h3>{{ 'MONITORING.SIMULATION' | translate }}</h3>
+          <p>{{ 'MONITORING.SIMULATION_HINT' | translate }}</p>
+          <p><strong>{{ 'MONITORING.MODE' | translate }}:</strong> {{ ('MONITORING.MODE_' + simulationMode()) | translate }}</p>
+          <div class="flow-actions">
+            <button type="button" class="btn-secondary" [disabled]="ops.database.saving()" (click)="setSimulation('normal')">{{ 'MONITORING.NORMAL' | translate }}</button>
+            <button type="button" class="btn-secondary" [disabled]="ops.database.saving()" (click)="setSimulation('risk')">{{ 'MONITORING.RISK' | translate }}</button>
+            <button type="button" class="btn-secondary" [disabled]="ops.database.saving()" (click)="setSimulation('off')">{{ 'MONITORING.STOP' | translate }}</button>
+          </div>
+          <p>{{ 'MONITORING.HOLD_HINT' | translate }}</p>
+        </div>
+      }
     </section>
   } @else {
     <p class="flow-empty">

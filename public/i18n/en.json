@@ -1,4 +1,20 @@
 {
+  "MONITORING": {
+    "SIMULATION": "Temperature simulation",
+    "SIMULATION_HINT": "Generate demonstration readings for this product. Choose a scenario; the server can repeat it every minute.",
+    "MODE": "Current scenario",
+    "MODE_off": "Stopped",
+    "MODE_normal": "Normal temperature",
+    "MODE_risk": "Out-of-range temperature",
+    "NORMAL": "Simulate normal temperature",
+    "RISK": "Simulate thermal risk",
+    "STOP": "Stop simulation",
+    "STARTED": "Scenario enabled. Review alerts and batches.",
+    "STOPPED": "Simulation stopped.",
+    "HOLD_HINT": "Abnormal temperature places affected batches on hold. Normal readings do not automatically release food.",
+    "NOTICE": "Shipment notice",
+    "RECIPIENT_NOTICE": "The warehouse team is responsible for reviewing this risk. You can check your shipment status."
+  },
   "TRACKING": {
     "EYEBROW": "Shipment traceability",
     "TITLE": "Simulated shipment location",

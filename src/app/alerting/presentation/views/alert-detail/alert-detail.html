@@ -23,6 +23,9 @@
         <p class="flow-hint">{{ 'OPERATIONS.THIS_HISTORICAL_ALERT_HAS_NO_LINKED_OPERATIONAL_RECORD' | translate }}</p>
       }
     </section>
+    @if (a.readOnly) {
+      <section class="flow-card"><h2>{{ 'MONITORING.NOTICE' | translate }}</h2><p>{{ 'MONITORING.RECIPIENT_NOTICE' | translate }}</p></section>
+    } @else {
     <section class="flow-card">
       <h2>{{ 'OPERATIONS.INCIDENT_RESPONSE' | translate }}</h2>
       <ol class="flow-steps">
@@ -104,6 +107,7 @@
         }
       }
     </section>
+    }
   } @else {
     <p class="flow-empty">
       {{ ops.database.loading() ? ('OPERATIONS.LOADING_ALERT' | translate) : ('OPERATIONS.ALERT_NOT_FOUND_FOR_YOUR_PROFILE' | translate) }}

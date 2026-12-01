@@ -17,7 +17,8 @@ export class AlertsViewComponent {
   showOnlyOpen = signal(true);
 
   alerts = computed(() => {
-    const role = this.iamStore.currentUser()?.role;
+    const actualRole = this.iamStore.currentUser()?.role;
+    const role = actualRole === 'Operario' ? 'Supervisor' : actualRole;
     const visible = this.monitoring
       .alerts()
       .filter((alert) => alert.audience === 'ALL' || !role || alert.audience === role);
