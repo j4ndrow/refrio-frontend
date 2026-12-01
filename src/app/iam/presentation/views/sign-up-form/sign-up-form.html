@@ -99,15 +99,13 @@
         <div class="form-group">
           <label for="signup-role">{{ 'AUTH.ROLE' | translate }}</label>
           <select id="signup-role" [(ngModel)]="role" name="role"
-            (ngModelChange)="invitationCode.set(''); iamStore.error.set(null)">
+            (ngModelChange)="iamStore.error.set(null)">
             @for (r of roles; track r) {
               <option [value]="r">{{ r }}</option>
             }
           </select>
           <p class="role-hint">
-            @if (role() === 'Supervisor') {
-              {{ 'AUTH.ROLE_SUPERVISOR_HINT' | translate }}
-            } @else if (role() === 'Operario') {
+            @if (role() === 'Operario') {
               {{ 'AUTH.ROLE_OPERATOR_HINT' | translate }}
             } @else {
               {{ 'AUTH.ROLE_RETAIL_HINT' | translate }}
@@ -115,15 +113,6 @@
           </p>
         </div>
 
-        @if (role() !== 'Minorista') {
-          <div class="form-group">
-            <label for="signup-invitation">{{ 'AUTH.INVITATION_CODE' | translate }}</label>
-            <input id="signup-invitation" type="password" [(ngModel)]="invitationCode"
-              name="invitationCode" autocomplete="off" maxlength="128"
-              (input)="iamStore.error.set(null)" required />
-            <p class="role-hint">{{ 'AUTH.INVITATION_HINT' | translate }}</p>
-          </div>
-        }
 
         <div class="form-group">
           <label for="signup-sede">{{ 'AUTH.SEDE' | translate }}</label>
@@ -131,7 +120,7 @@
         </div>
 
         <button type="submit" class="btn-primary" id="btn-sign-up"
-          [disabled]="iamStore.isLoading() || !usernameValid() || password().length < 8 || (role() !== 'Minorista' && !invitationCode().trim())">
+          [disabled]="iamStore.isLoading() || !usernameValid() || password().length < 8">
           @if (iamStore.isLoading()) {
             <span class="spinner"></span> {{ 'AUTH.SIGNUP_LOADING' | translate }}
           } @else {

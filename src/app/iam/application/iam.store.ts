@@ -71,8 +71,7 @@ export class IamStore {
       command.firstName,
       command.lastName,
       command.role,
-      command.sede,
-      command.invitationCode
+      command.sede
     );
     this.iamService.signUp(request).subscribe({
       next: () => {

@@ -79,7 +79,7 @@
     "PASSWORD_ACCEPTED": "Password accepted: it meets the 8-character minimum.",
     "USERNAME_HINT": "Use 3 to 40 characters without spaces: letters, numbers, dots, hyphens or underscores.",
     "ROLE_SUPERVISOR_HINT": "Oversees and manages operations. An invitation code is required.",
-    "ROLE_OPERATOR_HINT": "Manages inventory and shipments. An invitation code is required.",
+    "ROLE_OPERATOR_HINT": "Manages inventory and shipments.",
     "ROLE_RETAIL_HINT": "Views and receives shipments assigned to your account.",
     "INVITATION_CODE": "Invitation code",
     "INVITATION_HINT": "The Refrio owner provides this code. It is not your password.",
