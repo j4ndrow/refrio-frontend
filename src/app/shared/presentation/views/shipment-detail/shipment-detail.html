@@ -216,6 +216,12 @@
         </p>
       </section>
     </div>
+    @if (s.status==='Delivered' && (isSupervisor() || ops.role()==='Minorista')) {
+      <section class="flow-card"><h2>{{'WORKFLOW.CERT_TITLE'|translate}}</h2><p>{{'WORKFLOW.CERT_HINT'|translate}}</p>
+        <div class="flow-actions"><button class="btn-secondary" [disabled]="certificateLoading()" (click)="loadCertificate()">{{'WORKFLOW.CERT_VIEW'|translate}}</button><button class="btn-primary" [disabled]="certificateLoading()" (click)="loadCertificate(true)">{{'WORKFLOW.CERT_GENERATE'|translate}}</button></div>
+        @if(certificate();as c){<p>{{c.productName}} · {{c.samples}} {{'WORKFLOW.CERT_READINGS'|translate}} · {{c.minTemp}}–{{c.maxTemp}} °C</p><p>{{(c.thermalOutcome==='DEVIATIONS_RECORDED'?'WORKFLOW.CERT_DEVIATIONS':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'WORKFLOW.CERT_NO_DEVIATIONS':'WORKFLOW.CERT_UNKNOWN')|translate}}</p><button class="btn-secondary" (click)="downloadCertificate()">{{'WORKFLOW.CERT_DOWNLOAD'|translate}}</button>}
+      </section>
+    }
     @if (s.receipt; as receipt) {
       <section class="flow-card">
         <h2>{{ 'OPERATIONS.RECEIPT_OUTCOME' | translate }}</h2>

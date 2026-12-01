@@ -61,6 +61,20 @@ export class ShipmentDetailComponent {
   readonly canChangeEta = computed(() => this.canEditLocation() && ['Preparing','In Transit','Delayed'].includes(this.shipment()?.status ?? ''));
   readonly shipmentReadings = computed(() => this.ops.database.data().telemetry.filter(t => t.shipmentId === this.id).slice(-12).reverse());
   etaInput='';etaReason='';operatorUsername='';
+  readonly certificate=signal<null|{id:string;shipmentId:string;productName:string;minTemp:number;maxTemp:number;avgTemp:number;samples:number;startDate:string;endDate:string;losses:number;evidenceMode?:string;thermalOutcome?:string;qrCode:string}>(null);
+  readonly certificateLoading=signal(false);
+  loadCertificate(create=false){
+    if(this.certificateLoading())return;
+    this.certificateLoading.set(true);this.error.set('');
+    const endpoint=`${environment.serverBasePath}/certificates/shipment/${encodeURIComponent(this.id)}`;
+    const request=create?this.http.post<NonNullable<ReturnType<typeof this.certificate>>>(endpoint,{}):this.http.get<NonNullable<ReturnType<typeof this.certificate>>>(endpoint);
+    request.pipe(finalize(()=>this.certificateLoading.set(false))).subscribe({next:c=>this.certificate.set(c),error:(e:HttpErrorResponse)=>this.error.set(e.error?.detail||'WORKFLOW.CERT_ERROR')});
+  }
+  downloadCertificate(){
+    const c=this.certificate();if(!c)return;
+    const content=['Refrio — Informe de trazabilidad académica','No certifica inocuidad ni constituye un certificado oficial.','Despacho: '+c.shipmentId,'Producto: '+c.productName,'Periodo: '+c.startDate+' — '+c.endDate,'Lecturas: '+c.samples,'Temperaturas (°C): min '+c.minTemp+', max '+c.maxTemp+', media '+c.avgTemp,'Unidades no recibidas: '+c.losses,'Origen: '+(c.evidenceMode==='SIMULATED'?'Simulado':'Manual o histórico'),'Resultado: '+(c.thermalOutcome==='DEVIATIONS_RECORDED'?'Desviaciones registradas':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'Sin desviaciones en las lecturas disponibles':'No evaluado'),'Referencia: '+c.qrCode].join('\\n');
+    const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='refrio-'+c.shipmentId+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   setShipmentSimulation(mode:'normal'|'risk'|'offline'|'off'){
     this.run(async()=>{await this.ops.database.execute<void>('setShipmentSimulation',[this.id,mode]);this.success.set(mode==='off'?'MONITORING.STOPPED':'MONITORING.STARTED');});
   }
@@ -222,7 +236,7 @@ export class ShipmentDetailComponent {
     return this.ops.database.data().batches.find((b) => b.id === id);
   }
   product(id: string) {
-    return this.ops.database.data().inventory.find((p) => p.id === id)?.name || id;
+    return this.ops.database.data().inventory.find((p) => p.id === id)?.name || this.ops.products().find(p=>p.sourceProductId===id||p.id===id)?.name || id;
   }
   eventAt(status: string) {
     return this.shipment()?.timeline?.find((t) => t.status === status)?.at;

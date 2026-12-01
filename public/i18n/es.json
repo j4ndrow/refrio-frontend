@@ -1,5 +1,15 @@
 {
   "WORKFLOW": {
+    "CERT_TITLE": "Informe de trazabilidad del despacho",
+    "CERT_HINT": "Evidencia académica de lecturas del transporte; no acredita inocuidad ni es un certificado oficial.",
+    "CERT_VIEW": "Consultar informe",
+    "CERT_GENERATE": "Generar informe",
+    "CERT_READINGS": "lecturas",
+    "CERT_DEVIATIONS": "Se registraron desviaciones térmicas.",
+    "CERT_NO_DEVIATIONS": "No se registraron desviaciones en las lecturas disponibles.",
+    "CERT_UNKNOWN": "Resultado térmico no evaluado.",
+    "CERT_DOWNLOAD": "Descargar informe de texto",
+    "CERT_ERROR": "No se pudo obtener el informe. Revisa las lecturas y las incidencias.",
     "SHIPMENT_SIM": "Simulación del transporte",
     "SHIPMENT_HINT": "Lecturas simuladas por cada lote de este despacho. No requieren sensores físicos.",
     "OFFLINE": "Simular interrupción de lecturas",
@@ -31,7 +41,7 @@
     "PASSWORD_MATCH": "Las contraseñas no coinciden.",
     "PASSWORD_SHORT": "La contraseña debe tener al menos 8 caracteres.",
     "PASSWORD_LONG": "La contraseña es demasiado larga. Elige una más corta.",
-    "PASSWORD_CHANGED": "Contraseña actualizada. Inicia sesión de nuevo.",
+    "PASSWORD_CHANGED": "Contraseña actualizada correctamente.",
     "PASSWORD_FAIL": "No se pudo cambiar la contraseña. Revisa los datos e inténtalo nuevamente.",
     "RECOVERY_FAIL": "No podemos enviar el correo en este momento. Inténtalo más tarde."
   },

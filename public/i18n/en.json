@@ -1,5 +1,15 @@
 {
   "WORKFLOW": {
+    "CERT_TITLE": "Shipment traceability report",
+    "CERT_HINT": "Academic evidence of transport readings; not an official certificate or food safety guarantee.",
+    "CERT_VIEW": "View report",
+    "CERT_GENERATE": "Generate report",
+    "CERT_READINGS": "readings",
+    "CERT_DEVIATIONS": "Thermal deviations were recorded.",
+    "CERT_NO_DEVIATIONS": "No deviations in the available readings.",
+    "CERT_UNKNOWN": "Thermal outcome not evaluated.",
+    "CERT_DOWNLOAD": "Download text report",
+    "CERT_ERROR": "Could not retrieve the report. Review readings and incidents.",
     "SHIPMENT_SIM": "Transport simulation",
     "SHIPMENT_HINT": "Simulated readings for each batch in this shipment. No physical sensors required.",
     "OFFLINE": "Simulate missing readings",
@@ -31,7 +41,7 @@
     "PASSWORD_MATCH": "Passwords do not match.",
     "PASSWORD_SHORT": "Password must have at least 8 characters.",
     "PASSWORD_LONG": "Your password is too long. Choose a shorter one.",
-    "PASSWORD_CHANGED": "Password updated. Sign in again.",
+    "PASSWORD_CHANGED": "Password updated successfully.",
     "PASSWORD_FAIL": "Could not change password. Check the details and try again.",
     "RECOVERY_FAIL": "We cannot send the email right now. Try again later."
   },

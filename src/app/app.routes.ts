@@ -66,11 +66,13 @@ export const routes: Routes = [
       },
       {
         path: 'suppliers',
+        canActivate: [() => inject(IamStore).currentUser()?.role === 'Supervisor' || inject(Router).createUrlTree(['/dashboard'])],
         loadComponent: () =>
           import('./shared/presentation/views/suppliers/suppliers').then(m => m.SuppliersComponent),
       },
       {
         path: 'analytics',
+        canActivate: [() => inject(IamStore).currentUser()?.role === 'Supervisor' || inject(Router).createUrlTree(['/dashboard'])],
         loadComponent: () =>
           import('./analytics/presentation/views/analytics-view/analytics-view').then(m => m.AnalyticsViewComponent),
       },
@@ -113,7 +115,7 @@ export const routes: Routes = [
       {
         path: 'bodeguero-dashboard',
         loadComponent: () =>
-          import('./shared/presentation/views/bodeguero-dashboard/bodeguero-dashboard').then(m => m.BodegueroDashboardComponent),
+          import('./shared/presentation/views/dashboard/dashboard').then(m => m.DashboardComponent),
       },
       /*
       {
