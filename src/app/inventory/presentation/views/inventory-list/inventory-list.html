@@ -41,6 +41,8 @@
           [ngModel]="search()"
           (ngModelChange)="search.set($event)"
         />
+        <select [ngModel]="category()" (ngModelChange)="category.set($event)" [attr.aria-label]="'OPERATIONS.CATEGORY'|translate"><option value="ALL">{{'FINAL.ALL_CATEGORIES'|translate}}</option>@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select>
+        <select [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)" [attr.aria-label]="'FINAL.ALL_STOCK'|translate"><option value="ALL">{{'FINAL.ALL_STOCK'|translate}}</option><option value="HELD">{{'FINAL.HELD'|translate}}</option><option value="LOW">{{'FINAL.LOW_STOCK'|translate}}</option></select>
       </div>
     </div>
     <div class="flow-table-wrap">

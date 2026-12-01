@@ -21,7 +21,7 @@ export class DashboardComponent {
   labels = statusLabels;
   period = signal(7);
   pending = computed(() =>
-    this.ops.shipments().filter((s) => !['Delivered', 'Rejected'].includes(s.status)),
+    this.ops.shipments().filter((s) => !['Delivered', 'Rejected','Cancelled'].includes(s.status)),
   );
   activeAlerts = computed(() => this.monitoring.alertsFor(this.ops.role()));
   recent = computed(() =>

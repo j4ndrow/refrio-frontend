@@ -29,7 +29,7 @@ export interface Allocation {
   quantity: number;
 }
 export type ShipmentStatus =
-  'Preparing' | 'In Transit' | 'Delayed' | 'Awaiting Receipt' | 'Delivered' | 'Rejected';
+  'Preparing' | 'In Transit' | 'Delayed' | 'Awaiting Receipt' | 'Delivered' | 'Rejected' | 'Cancelled';
 export interface Shipment {
   id: string;
   product: string;
@@ -42,7 +42,10 @@ export interface Shipment {
   location?: { latitude: number; longitude: number; label: string; source: 'MANUAL'; updatedAt: string };
   trackingOperatorId?: string;
   trackingOperatorName?: string;
-  simulationMode?: 'normal' | 'risk' | 'offline' | 'off';
+  simulationMode?: 'normal' | 'risk' | 'offline' | 'off' | 'warming' | 'cooling';
+  exposureSeconds?: number;
+  readingInterrupted?: boolean;
+  cancellationReason?: string;
   lastTemperatureAt?: string;
   clientId?: string;
   clientName?: string;
@@ -85,6 +88,10 @@ export interface Telemetry {
   shipmentId?: string;
   batchId?: string;
   source?: string;
+  exposureSeconds?: number;
+  rangeMin?: number;
+  rangeMax?: number;
+  inRange?: boolean;
   audience: Audience;
   value: number;
   at: string;
@@ -200,4 +207,5 @@ export const statusLabels: Record<ShipmentStatus, string> = {
   'Awaiting Receipt': 'Pendiente de recepción',
   Delivered: 'Recibido',
   Rejected: 'Rechazado',
+  Cancelled: 'FINAL.CANCELLED',
 };

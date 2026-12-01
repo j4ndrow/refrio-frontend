@@ -28,6 +28,10 @@ export class LayoutComponent {
 
   sidebarOpen = signal(true);
   searchQuery = signal('');
+  notificationError=signal('');
+  readIds=computed(()=>new Set((this.database.data()['notification-reads']??[]).map(n=>n.alertId)));
+  searchResults=computed(()=>{const q=this.searchQuery().trim().toLowerCase();if(!q)return [];const d=this.database.data();const products=this.iamStore.currentUser()?.role==='Minorista'?d['bodeguero-inventory']:d.inventory;return [...products.map(p=>({label:p.name,detail:p.id,route:['/inventory',p.id]})),...d.shipments.map(s=>({label:s.id,detail:s.product+' · '+s.route,route:['/shipments',s.id]})),...this.monitoring.alertsFor(this.iamStore.currentUser()?.role).map(a=>({label:a.type,detail:a.location,route:['/alerts',a.id]}))].filter(x=>(x.label+' '+x.detail).toLowerCase().includes(q)).slice(0,8);});
+  async markRead(id:string){this.showNotificationDropdown.set(false);this.notificationError.set('');if(this.readIds().has(id))return;try{await this.database.execute<void>('markNotificationRead',[id]);}catch{this.notificationError.set('FINAL.READ_ERROR');}}
   showBodegueroNotification = signal(false);
   showNotificationDropdown = signal(false);
   showProfileDropdown = signal(false);
@@ -36,7 +40,7 @@ export class LayoutComponent {
     this.monitoring.alertsFor(this.iamStore.currentUser()?.role).slice(0, 6),
   );
   notificationCount = computed(
-    () => this.monitoring.alertsFor(this.iamStore.currentUser()?.role).length,
+    () => this.monitoring.alertsFor(this.iamStore.currentUser()?.role).filter(a=>!this.readIds().has(a.id)).length,
   );
   topAlarm = computed(() =>
     this.monitoring

@@ -2,7 +2,7 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { IamStore } from '../../../../iam/application/iam.store';
 import { finalize } from 'rxjs';
@@ -43,7 +43,7 @@ declare const L: LeafletApi | undefined;
 @Component({
   selector: 'app-shipment-detail',
   standalone: true,
-  imports: [TranslatePipe, RouterLink, FormsModule, DatePipe],
+  imports: [TranslatePipe, RouterLink, FormsModule, DatePipe, DecimalPipe],
   templateUrl: './shipment-detail.html',
   styleUrl: './shipment-detail.css',
 })
@@ -61,6 +61,16 @@ export class ShipmentDetailComponent {
   readonly canChangeEta = computed(() => this.canEditLocation() && ['Preparing','In Transit','Delayed'].includes(this.shipment()?.status ?? ''));
   readonly shipmentReadings = computed(() => this.ops.database.data().telemetry.filter(t => t.shipmentId === this.id).slice(-12).reverse());
   etaInput='';etaReason='';operatorUsername='';
+  cancelReason='';damageReason='';
+  cancelShipment(){this.run(async()=>{await this.ops.database.execute<void>('cancelShipment',[this.id,this.cancelReason]);this.cancelReason='';this.success.set('FINAL.CANCEL_DONE');});}
+  reportDamage(){this.run(async()=>{await this.ops.database.execute<void>('reportShipmentDamage',[this.id,this.damageReason]);this.damageReason='';this.success.set('FINAL.DAMAGE_DONE');});}
+  selectedBatch=signal('');
+  thermalSeries=computed(()=>{const readings=this.ops.database.data().telemetry.filter(t=>t.shipmentId===this.id);const batch=this.selectedBatch()||this.shipment()?.allocations?.[0]?.batchId;return readings.filter(r=>r.batchId===batch).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-60);});
+  thermalBounds=computed(()=>{const rows=this.thermalSeries();const min=Math.min(...rows.flatMap(r=>[r.value,r.rangeMin??r.value]));const max=Math.max(...rows.flatMap(r=>[r.value,r.rangeMax??r.value]));return {min:Number.isFinite(min)?min-1:0,max:Number.isFinite(max)?max+1:10};});
+  chartY(value:number){const {min,max}=this.thermalBounds();return 144-(value-min)/(max-min)*120;}
+  chartX(index:number){return 42+index/Math.max(1,this.thermalSeries().length-1)*286;}
+  thermalPath=computed(()=>this.thermalSeries().map((r,i)=>`${this.chartX(i)},${this.chartY(r.value)}`).join(' '));
+  printCertificate(){const c=this.certificate();if(!c)return;const win=window.open('','_blank','width=760,height=800');if(!win){this.error.set('FINAL.POPUP');return;}win.opener=null;const doc=win.document;doc.title='Refrio - '+c.shipmentId;const heading=doc.createElement('h1');heading.textContent='Refrio — Informe académico de trazabilidad';doc.body.append(heading);const lines=['No acredita inocuidad ni constituye un certificado oficial.',`Despacho: ${c.shipmentId}`,`Producto: ${c.productName}`,`Periodo: ${c.startDate} — ${c.endDate}`,`Lecturas: ${c.samples}`,`Temperatura mínima: ${c.minTemp} °C`,`Temperatura máxima: ${c.maxTemp} °C`,`Temperatura media: ${c.avgTemp} °C`,`Unidades no recibidas: ${c.losses}`,`Origen: ${c.evidenceMode==='SIMULATED'?'Simulado':'Manual o histórico'}`,`Resultado: ${c.thermalOutcome==='DEVIATIONS_RECORDED'?'Desviaciones registradas':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'Sin desviaciones en lecturas disponibles':'No evaluado'}`,`Referencia: ${c.qrCode}`];for(const line of lines){const el=doc.createElement('p');el.textContent=line;doc.body.append(el);}doc.body.style.cssText='font:16px system-ui;max-width:680px;margin:48px auto;padding:20px;';win.print();}
   readonly certificate=signal<null|{id:string;shipmentId:string;productName:string;minTemp:number;maxTemp:number;avgTemp:number;samples:number;startDate:string;endDate:string;losses:number;evidenceMode?:string;thermalOutcome?:string;qrCode:string}>(null);
   readonly certificateLoading=signal(false);
   loadCertificate(create=false){
@@ -75,7 +85,7 @@ export class ShipmentDetailComponent {
     const content=['Refrio — Informe de trazabilidad académica','No certifica inocuidad ni constituye un certificado oficial.','Despacho: '+c.shipmentId,'Producto: '+c.productName,'Periodo: '+c.startDate+' — '+c.endDate,'Lecturas: '+c.samples,'Temperaturas (°C): min '+c.minTemp+', max '+c.maxTemp+', media '+c.avgTemp,'Unidades no recibidas: '+c.losses,'Origen: '+(c.evidenceMode==='SIMULATED'?'Simulado':'Manual o histórico'),'Resultado: '+(c.thermalOutcome==='DEVIATIONS_RECORDED'?'Desviaciones registradas':c.thermalOutcome==='NO_DEVIATIONS_RECORDED'?'Sin desviaciones en las lecturas disponibles':'No evaluado'),'Referencia: '+c.qrCode].join('\\n');
     const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='refrio-'+c.shipmentId+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  setShipmentSimulation(mode:'normal'|'risk'|'offline'|'off'){
+  setShipmentSimulation(mode:'normal'|'risk'|'offline'|'off'|'warming'|'cooling'){
     this.run(async()=>{await this.ops.database.execute<void>('setShipmentSimulation',[this.id,mode]);this.success.set(mode==='off'?'MONITORING.STOPPED':'MONITORING.STARTED');});
   }
   updateEta(){this.run(async()=>{await this.ops.database.execute<void>('updateShipmentEta',[this.id,this.etaInput,this.etaReason]);this.etaReason='';this.success.set('WORKFLOW.ETA_SAVED');});}
@@ -102,6 +112,7 @@ export class ShipmentDetailComponent {
   readonly canEditLocation = computed(() => {
     const user = this.iam.currentUser();
     const responsible = this.shipment()?.trackingOperatorId;
+    if(['Delivered','Rejected','Cancelled'].includes(this.shipment()?.status??''))return false;
     return user?.role === 'Supervisor' ||
       (user?.role === 'Operario' && (!responsible || responsible === String(user.id)));
   });
@@ -156,6 +167,7 @@ export class ShipmentDetailComponent {
   nextStatus = nextStatus;
   steps = computed(() => {
     const status = this.shipment()?.status;
+    if(status==='Cancelled')return ['Preparing','Cancelled'];
     return [
       'Preparing',
       status === 'Delayed' ? 'Delayed' : 'In Transit',

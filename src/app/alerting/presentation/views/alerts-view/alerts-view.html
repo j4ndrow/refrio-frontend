@@ -6,10 +6,12 @@
     </div>
   </div>
 
+  @if(error()){<p class="flow-error" role="alert">{{error()|translate}}</p>}
   <div class="card p-5">
     <div class="card-header-flex p-4">
       <h2 class="card-title">{{ 'ALERTS.ALL_ALERTS' | translate }}</h2>
       <div style="display: flex; gap: 16px; align-items: center">
+        <button class="btn-secondary" (click)="toggleUnread()">{{(showUnreadOnly()?'OPERATIONS.SHOW_ALL':'FINAL.UNREAD')|translate}}</button>
         <span class="open-counter">{{ 'OPERATIONS.0_PENDING' | translate : [(openCount())] }}</span>
         <button
           class="btn-secondary"
@@ -55,6 +57,8 @@
                 <span class="status-label" [class.closed]="alert.status === 'RESOLVED'">{{ statusLabel(alert.status) | translate }}</span>
               </td>
               <td>
+                <small>{{(readIds().has(alert.id)?'FINAL.READ':'FINAL.UNREAD')|translate}}</small>
+                @if(!readIds().has(alert.id)){<button class="btn-secondary" (click)="markRead(alert.id)">{{'FINAL.MARK_READ'|translate}}</button>}
                 <a
                   [routerLink]="['/alerts', alert.id]"
                   class="fw-600"

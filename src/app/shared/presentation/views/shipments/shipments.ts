@@ -20,6 +20,7 @@ export class ShipmentsComponent {
   step = signal(0);
   error = signal('');
   filter = signal('ALL');
+  search=signal('');
   steps = ['Pedido', 'Picking FEFO', 'Transporte', 'Confirmación'];
   lines = [{ productId: '', quantity: 1 }];
   clientId = '';
@@ -43,7 +44,8 @@ export class ShipmentsComponent {
   get filtered() {
     return this.ops
       .shipments()
-      .filter((s) => this.filter() === 'ALL' || s.status === this.filter());
+      .filter((s) => this.filter() === 'ALL' || s.status === this.filter())
+      .filter(s=>[s.id,s.product,s.route,s.clientName,s.driver,s.trackingOperatorName].some(v=>(v??'').toLowerCase().includes(this.search().trim().toLowerCase())));
   }
   get productOptions() {
     return this.ops.database.data().inventory;

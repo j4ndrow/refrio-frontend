@@ -32,8 +32,9 @@ export class IamGuard implements CanActivate {
         this.iam.isAuthenticated.set(true);
         return true;
       }),
-      catchError(() => {
-        this.iam.signOut();
+      catchError((err) => {
+        if(err.status===401||err.status===403)this.iam.signOut();
+        else this.iam.error.set('No se pudo verificar tu sesión. Inténtalo nuevamente.');
         return of(this.router.createUrlTree(['/sign-in']));
       }),
     );

@@ -11,6 +11,7 @@ const statusColors: Record<ShipmentStatus, string> = {
   'Awaiting Receipt': '#7c3aed',
   Delivered: '#047857',
   Rejected: '#b91c1c',
+  Cancelled: '#64748b',
 };
 @Component({
   selector: 'app-analytics-view',
@@ -25,7 +26,7 @@ export class AnalyticsViewComponent {
   readonly riskCount = computed(() => this.incidents().filter(i => i.status !== 'RESOLVED').length);
   readonly resolvedCount = computed(() => this.incidents().filter(i => i.status === 'RESOLVED').length);
   readonly heldUnits = computed(() => this.ops.batches().filter(b => /inmovilizado|bloqueado|hold/i.test(b.status)).reduce((sum,b) => sum + b.quantity, 0));
-  dispatched = computed(() => this.ops.shipments().filter((s) => s.allocations?.length));
+  dispatched = computed(() => this.ops.shipments().filter((s) => s.allocations?.length && s.status !== 'Cancelled'));
   sent = computed(() =>
     this.dispatched()
       .flatMap((s) => s.allocations || [])
@@ -41,7 +42,7 @@ export class AnalyticsViewComponent {
     const products = this.ops.database.data().inventory;
     const volumes = new Map<string, { id: string; name: string; sent: number; received: number }>();
     for (const shipment of this.dispatched()) {
-      if (shipment.status === 'Preparing') continue;
+      if (['Preparing','Cancelled'].includes(shipment.status)) continue;
       for (const allocation of shipment.allocations ?? []) {
         const id = allocation.productId;
         let row = volumes.get(id);
