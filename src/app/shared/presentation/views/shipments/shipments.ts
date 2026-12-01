@@ -1,9 +1,10 @@
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { OperationsStore } from '../../../../operations/application/operations.store';
+import { IamStore } from '../../../../iam/application/iam.store';
 import { Allocation, statusLabels } from '../../../../operations/domain/operations.rules';
 
 @Component({
@@ -15,6 +16,12 @@ import { Allocation, statusLabels } from '../../../../operations/domain/operatio
 export class ShipmentsComponent {
   ops = inject(OperationsStore);
   private router = inject(Router);
+  private route=inject(ActivatedRoute);
+  private iam=inject(IamStore);
+  get canManageClients(){return this.iam.currentUser()?.role==='Supervisor';}
+  get canCreateShipment(){return ['Supervisor','Operario'].includes(this.iam.currentUser()?.role??'');}
+  ngOnInit(){if(this.route.snapshot.queryParamMap.get('create')==='1'&&this.canCreateShipment){this.start();this.router.navigate([], {relativeTo:this.route,queryParams:{create:null},queryParamsHandling:'merge',replaceUrl:true});}}
+
   labels: Record<string, string> = statusLabels;
   open = signal(false);
   step = signal(0);
@@ -60,6 +67,8 @@ export class ShipmentsComponent {
     return this.productOptions.find((p) => p.id === id)?.name || id;
   }
   start() {
+    if(!this.canCreateShipment)return;
+    this.ops.database.refreshNow();
     this.lines = [{ productId: '', quantity: 1 }];
     this.clientId = '';
     this.expectedRecipientId = '';

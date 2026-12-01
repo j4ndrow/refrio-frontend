@@ -66,7 +66,7 @@ export const routes: Routes = [
       },
       {
         path: 'suppliers',
-        canActivate: [() => inject(IamStore).currentUser()?.role === 'Supervisor' || inject(Router).createUrlTree(['/dashboard'])],
+        canActivate: [() => ['Supervisor', 'Operario'].includes(inject(IamStore).currentUser()?.role ?? '') || inject(Router).createUrlTree(['/bodeguero-dashboard'])],
         loadComponent: () =>
           import('./shared/presentation/views/suppliers/suppliers').then(m => m.SuppliersComponent),
       },

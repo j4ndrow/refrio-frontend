@@ -1,4 +1,7 @@
 import { Component, signal, OnInit, inject, computed } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IamStore } from '../../../../iam/application/iam.store';
+import { OperationsApiService } from '../../../../operations/application/operations-api.service';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
@@ -19,22 +22,24 @@ interface ClientRow extends Client {
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, RouterLink],
   template: `
     <div class="page-view animate-fade-in">
       <div class="page-header">
         <div>
-          <h1 class="page-title">{{ 'CLIENTS.TITLE' | translate }}</h1>
-          <p class="page-subtitle">{{ 'CLIENTS.SUBTITLE' | translate }}</p>
+          @if(fromShipment){<a routerLink="/shipments" [queryParams]="{create:1}">{{'CLIENTS.BACK_TO_SHIPMENT'|translate}}</a>}
+          <h1 class="page-title">{{ (canManage()?'CLIENTS.TITLE':'CLIENTS.VIEW_LINKED_RECIPIENTS') | translate }}</h1>
+          <p class="page-subtitle">{{ (canManage()?'CLIENTS.SUBTITLE':'CLIENTS.OPERATOR_READ_ONLY') | translate }}</p>
         </div>
         <div class="header-actions">
-          <button class="btn-primary" (click)="openAddClient()">
+          @if(canManage()){<button class="btn-primary" (click)="openAddClient()">
             <span class="material-symbols-outlined">add</span>
             {{ 'CLIENTS.ADD_CLIENT' | translate }}
-          </button>
+          </button>}
         </div>
       </div>
 
+      @if(clientLoadError()){<p class="flow-error" role="alert">{{'CLIENTS.CLIENT_LOAD_ERROR'|translate}} <button class="btn-secondary" (click)="fetchClients()">{{'POLISH.RETRY'|translate}}</button></p>}
       <div class="card">
         <div class="card-header-flex">
           <h2 class="card-title">{{ 'CLIENTS.ALL_CLIENTS' | translate }}</h2><input class="form-control" type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="'POLISH.CLIENT_SEARCH'|translate" [attr.aria-label]="'POLISH.CLIENT_SEARCH'|translate">
@@ -73,12 +78,12 @@ interface ClientRow extends Client {
                   <td class="fw-600" [class.text-success]="cli.province === 'Lima' || cli.province === 'Ica'" [class.text-warning]="cli.province !== 'Lima' && cli.province !== 'Ica'">{{ cli.province }}</td>
                   <td class="fw-600">{{ cli.district }}</td>
                   <td>
-                    {{ cli.recipientId ? (accountName(cli.recipientId) || ('CLIENTS.ACCOUNT_LINKED' | translate)) : ('CLIENTS.NO_ACCOUNT_LINKED' | translate) }}
+                    {{ cli.recipientId ? ((canManage()?accountName(cli.recipientId):undefined) || ('CLIENTS.ACCOUNT_LINKED' | translate)) : ('CLIENTS.NO_ACCOUNT_LINKED' | translate) }}
                   </td>
                   <td>
-                    <button type="button" class="btn-secondary account-action" (click)="openRecipient(cli)">
+                    @if(canManage()){<button type="button" class="btn-secondary account-action" (click)="openRecipient(cli)">
                       {{ (cli.recipientId ? 'CLIENTS.CHANGE_ACCOUNT' : 'CLIENTS.LINK_ACCOUNT') | translate }}
-                    </button>
+                    </button>}@else{<span>{{'CLIENTS.READ_ONLY'|translate}}</span>}
                   </td>
                 </tr>
               } @empty {<tr><td colspan="8" class="flow-empty">{{'POLISH.CLIENT_EMPTY'|translate}}</td></tr>}
@@ -89,7 +94,7 @@ interface ClientRow extends Client {
     </div>
 
     <!-- Add Client Modal -->
-    @if (isAddClientOpen()) {
+    @if (isAddClientOpen() && canManage()) {
       <div class="modal-overlay" (click)="closeAddClient()">
         <div class="modal-content" style="max-width: 400px;" (click)="$event.stopPropagation()">
           <div class="modal-header">
@@ -169,12 +174,18 @@ interface ClientRow extends Client {
 })
 export class SuppliersComponent implements OnInit {
   private http = inject(HttpClient);
+  private iam=inject(IamStore);
+  private route=inject(ActivatedRoute);
+  private database=inject(OperationsApiService);
+  fromShipment=this.route.snapshot.queryParamMap.get('from')==='shipment';
+  canManage=computed(()=>this.iam.currentUser()?.role==='Supervisor');
+  clientLoadError=signal(false);
   private basePath = environment.serverBasePath;
   
   isAddClientOpen = signal(false);
 
   clients = signal<ClientRow[]>([]);
-  search=signal('');filteredClients=computed(()=>this.clients().filter(c=>[c.id,c.name,c.district,this.accountName(c.recipientId??'')].some(v=>(v??'').toLowerCase().includes(this.search().trim().toLowerCase()))));
+  search=signal('');filteredClients=computed(()=>this.clients().filter(c=>this.canManage()||!!c.recipientId).filter(c=>[c.id,c.name,c.district,this.accountName(c.recipientId??'')].some(v=>(v??'').toLowerCase().includes(this.search().trim().toLowerCase()))));
   accounts = signal<RetailAccount[]>([]);
   editing = signal(false);
   loadingAccounts = signal(false);
@@ -184,25 +195,28 @@ export class SuppliersComponent implements OnInit {
 
   ngOnInit() {
     this.fetchClients();
-    this.fetchAccounts();
+    if(this.canManage())this.fetchAccounts();
   }
 
   fetchClients() {
+    this.clientLoadError.set(false);
     this.http.get<ClientRow[]>(`${this.basePath}/clients`).subscribe({
       next: (data) => this.clients.set(data),
-      error: (err) => console.error('Failed to load clients', err)
+      error: () => this.clientLoadError.set(true)
     });
   }
 
   newClient = { id: '', name: '', recipientId: '', province:'',district:'' };
 
   openAddClient() {
+    if(!this.canManage())return;
     this.editing.set(false);
     this.newClient = { id: '', name: '', recipientId: '', province:'',district:'' };
     this.openClientForm();
   }
 
   openRecipient(client: ClientRow) {
+    if(!this.canManage())return;
     this.editing.set(true);
     this.newClient = { id: client.id, name: client.name, recipientId: client.recipientId ?? '',province:client.province??'',district:client.district??'' };
     this.openClientForm();
@@ -215,7 +229,7 @@ export class SuppliersComponent implements OnInit {
   }
 
   fetchAccounts() {
-    if (this.loadingAccounts()) return;
+    if (!this.canManage()||this.loadingAccounts()) return;
     this.loadingAccounts.set(true);
     this.accountError.set(false);
     this.http.get<RetailAccount[]>(`${this.basePath}/retail-accounts`).subscribe({
@@ -239,7 +253,7 @@ export class SuppliersComponent implements OnInit {
   }
 
   saveClient() {
-    if (this.saving()) return;
+    if (!this.canManage()||this.saving()) return;
     if(!this.newClient.name.trim()){this.saveError.set('POLISH.CLIENT_REQUIRED');return;}
     this.saving.set(true);
     this.saveError.set('');
@@ -264,6 +278,7 @@ export class SuppliersComponent implements OnInit {
       next: (saved) => {
         this.clients.update(list => editing ? list.map(item => item.id === saved.id ? saved : item) : [saved, ...list]);
         this.saving.set(false);
+        this.database.refreshNow();
         this.closeAddClient();
       },
       error: (err) => {

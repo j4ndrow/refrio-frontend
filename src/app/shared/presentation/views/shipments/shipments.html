@@ -4,9 +4,9 @@
       <h1>{{ 'OPERATIONS.SHIPMENTS' | translate }}</h1>
       <p>{{ 'OPERATIONS.TRACK_EACH_BATCH_FROM_ORDER_TO_RECEIPT' | translate }}</p>
     </div>
-    <button class="btn-primary" (click)="start()" [disabled]="ops.database.loading()">
+    @if(canCreateShipment){<button class="btn-primary" (click)="start()" [disabled]="ops.database.loading()">
       {{ 'OPERATIONS.CREATE_SHIPMENT' | translate }}
-    </button>
+    </button>}
   </header>
   <div class="flow-metrics">
     <div class="flow-card">
@@ -127,8 +127,9 @@
           >
           <p class="flow-hint">
             {{ 'CLIENTS.SHIPMENT_ACCOUNT_HINT' | translate }}
-            <a routerLink="/suppliers" (click)="open.set(false)">{{ 'CLIENTS.TITLE' | translate }} →</a>
+            <a routerLink="/suppliers" [queryParams]="{from:'shipment'}" (click)="open.set(false)">{{ (canManageClients?'CLIENTS.MANAGE_RECIPIENTS':'CLIENTS.VIEW_LINKED_RECIPIENTS') | translate }} →</a>
           </p>
+          @if(!linkedClients.length){<div class="flow-notice" role="status">{{ (canManageClients?'CLIENTS.EMPTY_SUPERVISOR':'CLIENTS.EMPTY_OPERATOR') | translate }}</div>}
           @for (line of lines; track $index; let i = $index) {
             <div class="flow-line">
               <label class="flow-field"
@@ -217,7 +218,7 @@
           {{ step() ? ('OPERATIONS.BACK' | translate) : ('OPERATIONS.CANCEL' | translate) }}
         </button>
         @if (step() < 3) {
-          <button class="btn-primary" (click)="next()">{{ 'OPERATIONS.CONTINUE' | translate }}</button>
+          <button class="btn-primary" [disabled]="step()===0 && !clientId" (click)="next()">{{ 'OPERATIONS.CONTINUE' | translate }}</button>
         } @else {
           <button class="btn-primary" (click)="confirm()">{{ 'OPERATIONS.CONFIRM_AND_RESERVE_STOCK' | translate }}</button>
         }

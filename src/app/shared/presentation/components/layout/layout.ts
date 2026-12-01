@@ -93,6 +93,7 @@ export class LayoutComponent {
         { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
         { label: 'Inventory', icon: 'inventory_2', route: '/inventory' },
         { label: 'Shipments', icon: 'local_shipping', route: '/shipments' },
+        { label: 'Clients', icon: 'people', route: '/suppliers' },
         { label: 'Alerts', icon: 'warning', route: '/alerts' },
       ];
     }
