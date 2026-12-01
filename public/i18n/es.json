@@ -79,7 +79,7 @@
     "PASSWORD_ACCEPTED": "Contraseña aceptada: cumple el mínimo de 8 caracteres.",
     "USERNAME_HINT": "De 3 a 40 caracteres, sin espacios. Usa letras, números, puntos, guiones o guion bajo.",
     "ROLE_SUPERVISOR_HINT": "Supervisa y administra la operación. Requiere un código de invitación.",
-    "ROLE_OPERATOR_HINT": "Gestiona inventario y despachos. Requiere un código de invitación.",
+    "ROLE_OPERATOR_HINT": "Gestiona inventario y despachos.",
     "ROLE_RETAIL_HINT": "Consulta y recibe los envíos asignados a tu cuenta.",
     "INVITATION_CODE": "Código de invitación",
     "INVITATION_HINT": "El propietario de Refrio proporciona este código. No es tu contraseña.",

@@ -11,7 +11,6 @@ export class SignUpRequest {
     public firstName: string,
     public lastName: string,
     public role: UserRole,
-    public sede: string,
-    public invitationCode: string
+    public sede: string
   ) {}
 }

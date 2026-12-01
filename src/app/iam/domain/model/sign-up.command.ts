@@ -11,7 +11,6 @@ export class SignUpCommand {
     public readonly firstName: string,
     public readonly lastName: string,
     public readonly role: UserRole,
-    public readonly sede: string,
-    public readonly invitationCode: string
+    public readonly sede: string
   ) {}
 }
