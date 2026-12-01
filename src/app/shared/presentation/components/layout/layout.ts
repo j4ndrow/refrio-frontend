@@ -26,7 +26,9 @@ export class LayoutComponent {
   translateService = inject(TranslationService);
   private monitoring = inject(OperationalMonitoringService);
 
-  sidebarOpen = signal(true);
+  sidebarOpen = signal(!window.matchMedia('(max-width: 760px)').matches);
+  roleLabel=computed(()=>this.iamStore.currentUser()?.role==='Minorista'?'POLISH.ROLE_RET':this.iamStore.currentUser()?.role==='Operario'?'POLISH.ROLE_OP':'POLISH.ROLE_SUP');
+  closeMobileMenu(){if(window.matchMedia('(max-width: 760px)').matches)this.sidebarOpen.set(false);}
   searchQuery = signal('');
   notificationError=signal('');
   readIds=computed(()=>new Set((this.database.data()['notification-reads']??[]).map(n=>n.alertId)));

@@ -140,7 +140,7 @@ interface ClientRow extends Client {
   `,
   styles: [`
     .page-view { display: flex; flex-direction: column; gap: var(--space-6); }
-    .page-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap:wrap; gap:12px; }
     .page-title { font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-gray-900); }
     .page-subtitle { font-size: var(--font-size-sm); color: var(--color-gray-500); margin-top: 4px; max-width: 400px; }
     .header-actions { display: flex; gap: var(--space-3); }
@@ -149,7 +149,7 @@ interface ClientRow extends Client {
     .btn-primary:hover { background: var(--color-primary-dark); }
     .btn-secondary { background: white; color: var(--color-gray-700); border: 1px solid var(--color-gray-300); }
     .btn-secondary:hover { background: var(--color-gray-50); }
-    .card-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); padding: 0 var(--space-4) 0 0; }
+    .card-header-flex { flex-wrap:wrap; gap:12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); padding: 0 var(--space-4) 0 0; }
     .card-title { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-gray-900); }
     .action-link { font-size: var(--font-size-sm); color: var(--color-primary); font-weight: 600; text-decoration: none; }
     .action-link:hover { text-decoration: underline; }
@@ -239,7 +239,8 @@ export class SuppliersComponent implements OnInit {
   }
 
   saveClient() {
-    if (!this.newClient.id.trim() || this.saving()) return;
+    if (this.saving()) return;
+    if(!this.newClient.name.trim()){this.saveError.set('POLISH.CLIENT_REQUIRED');return;}
     this.saving.set(true);
     this.saveError.set('');
     const editing = this.editing();

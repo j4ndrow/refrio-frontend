@@ -1,8 +1,9 @@
 <div class="app-shell" [class.sidebar-collapsed]="!sidebarOpen()">
+  @if(sidebarOpen()){<button class="mobile-scrim" type="button" (click)="sidebarOpen.set(false)" [attr.aria-label]="'OPERATIONS.CLOSE'|translate"></button>}
   <!-- ===== SIDEBAR ===== -->
   <aside class="sidebar">
     <!-- Logo -->
-    <div class="sidebar-logo" (click)="toggleSidebar()" style="cursor: pointer" title="Toggle Menu">
+    <button class="sidebar-logo" type="button" (click)="toggleSidebar()" [attr.aria-expanded]="sidebarOpen()" [attr.aria-label]="'OPERATIONS.CLOSE'|translate">
       <div class="logo-icon">
         <img
           src="RefrioLogo.png"
@@ -13,7 +14,8 @@
       @if (sidebarOpen()) {
         <span class="logo-text">Refrio</span>
       }
-    </div>
+    </button>
+    @if(sidebarOpen()){<div class="sidebar-role"><span>{{iamStore.currentUser()?.fullName}}</span><small>{{roleLabel()|translate}}</small></div>}
 
     <!-- Main Nav -->
     <nav class="sidebar-nav">
@@ -23,6 +25,7 @@
             <a
               [routerLink]="item.route"
               routerLinkActive="active"
+              (click)="closeMobileMenu()" [attr.aria-label]="('NAV.'+item.label)|translate" [attr.title]="('NAV.'+item.label)|translate"
               class="nav-item"
               [id]="'nav-' + item.label.toLowerCase()"
             >
@@ -43,6 +46,7 @@
         <a
           [routerLink]="item.route"
           routerLinkActive="active"
+          (click)="closeMobileMenu()" [attr.aria-label]="('NAV.'+item.label)|translate"
           class="nav-item"
           [id]="'nav-' + item.label.toLowerCase()"
         >
@@ -61,6 +65,7 @@
   <div class="main-area">
     <!-- Header -->
     <header class="top-header">
+      <button class="sidebar-toggle" (click)="toggleSidebar()" [attr.aria-expanded]="sidebarOpen()" aria-label="Menu"><span class="material-symbols-outlined">menu</span></button>
       <div class="header-search">
         <span class="material-symbols-outlined search-icon">search</span>
         <input
@@ -68,12 +73,13 @@
           [placeholder]="'LAYOUT.SEARCH' | translate"
           [value]="searchQuery()"
           (input)="onSearch($event)"
-          id="input-header-search"
+          id="input-header-search" [attr.aria-label]="'LAYOUT.SEARCH'|translate" (keydown.escape)="searchQuery.set('')"
         />
         @if(searchQuery().trim()) {<div class="search-results">@for(item of searchResults();track item.route.join('/')){<a [routerLink]="item.route" (click)="searchQuery.set('')"><strong>{{item.label}}</strong><small>{{item.detail}}</small></a>}@empty{<p>{{'FINAL.SEARCH_EMPTY'|translate}}</p>}</div>}
       </div>
 
       <div class="header-actions">
+        <button class="icon-btn sync-button" [disabled]="database.loading()||database.saving()" (click)="database.refreshNow()" [attr.aria-label]="'POLISH.SYNC'|translate" [attr.title]="'POLISH.SYNC'|translate"><span class="material-symbols-outlined">sync</span></button>
         <!-- Language Toggle -->
         <button
           class="icon-btn"
@@ -89,7 +95,7 @@
 
         <!-- Notifications -->
         <div style="position: relative">
-          <button class="icon-btn notif-btn" id="btn-notifications" (click)="toggleNotification()">
+          <button class="icon-btn notif-btn" id="btn-notifications" (click)="toggleNotification()" [attr.aria-label]="'LAYOUT.NOTIFICATIONS'|translate" [attr.aria-expanded]="showNotificationDropdown()">
             <span class="material-symbols-outlined">notifications</span>
             @if (notificationCount() > 0) {
               <span class="notif-dot">{{ notificationCount() }}</span>
@@ -237,12 +243,13 @@
 
     <!-- Page Content -->
     <main class="page-content">
+      <div class="workspace-caption"><span>{{roleLabel()|translate}}</span>@if(database.lastSync()){<small>{{'POLISH.LAST_SYNC'|translate}} · {{database.lastSync()}}</small>}</div>
       @if (database.loading()) {
         <p class="flow-notice">{{ 'OPERATIONS.LOADING_OPERATIONAL_DATA' | translate }}</p>
       }
       @if(notificationError()){<p class="flow-error" role="alert">{{notificationError()|translate}}</p>}
       @if (database.error()) {
-        <p class="flow-error" role="alert">{{ database.error() | translate }}</p>
+        <p class="flow-error" role="alert">{{ database.error() | translate }} <button class="btn-secondary" (click)="database.refreshNow()">{{'POLISH.RETRY'|translate}}</button></p>
       }
       @if (topAlarm(); as alarm) {
         <aside class="operational-alarm" role="alert" aria-live="polite">

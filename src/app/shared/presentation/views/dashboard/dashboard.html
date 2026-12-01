@@ -10,7 +10,7 @@
       >{{ ops.role() === 'Supervisor' ? ('OPERATIONS.MANAGE_SHIPMENTS' | translate) : ('OPERATIONS.REVIEW_MY_ORDERS' | translate) }}</a
     >
   </header>
-  <section class="flow-card"><h2>{{'WORKFLOW.GUIDE_TITLE'|translate}}</h2><p>{{guideKey()|translate}}</p></section>
+  <section class="flow-card dashboard-guide"><div class="guide-icon material-symbols-outlined" aria-hidden="true">checklist</div><div><h2>{{'WORKFLOW.GUIDE_TITLE'|translate}}</h2><p>{{guideKey()|translate}}</p></div></section>
   <div class="flow-metrics">
     <a class="flow-card" routerLink="/inventory"
       ><span>{{ 'OPERATIONS.UNITS_IN_STOCK' | translate }}</span><strong>{{ ops.totalUnits() }}</strong
